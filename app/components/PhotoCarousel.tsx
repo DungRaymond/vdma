@@ -12,7 +12,7 @@ const SLIDES: SlideItem[] = Array.from({ length: 18 }, (_, idx) => {
   const num = String(idx + 1).padStart(2, '0');
   return {
     id: `photo-${num}`,
-    src: `/gallery/${num}.jpg`,
+    src: `/gallery/${num}.webp`,
     alt: `Ảnh cưới Việt Dũng & Minh Anh ${num}`,
   };
 });

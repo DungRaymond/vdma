@@ -328,6 +328,19 @@ button {
   pointer-events: none;
 }
 
+.castle-watermark .wm-bold {
+  stroke-width: 1.7;
+}
+
+.castle-watermark .wm-mid {
+  stroke-width: 1.05;
+}
+
+.castle-watermark .wm-fine {
+  stroke-width: 0.62;
+  opacity: 0.82;
+}
+
 .hero-eyebrow {
   position: relative;
   font-size: 10px;

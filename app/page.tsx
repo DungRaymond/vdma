@@ -41,208 +41,184 @@ const archPath = (cx: number, w: number, springY: number, baseY: number, inset =
   ).toFixed(1)} 0V${baseY}`;
 };
 
-const domePath = (cx: number, base: number, r: number, h: number) =>
-  `M${(cx - r).toFixed(1)} ${base}Q${(cx - r * 1.232).toFixed(1)} ${(base - h * 0.5).toFixed(1)} ${cx} ${(
-    base - h
-  ).toFixed(
-    1,
-  )}Q${(cx + r * 1.232).toFixed(1)} ${(base - h * 0.5).toFixed(1)} ${(cx + r).toFixed(1)} ${base}`;
-
-const domeHalf = (r: number, t: number) => r * Math.sqrt(Math.max(0, 1 - t * t));
-
 const range = (from: number, to: number, step: number) => {
   const out: number[] = [];
   for (let v = from; v <= to + 0.001; v += step) out.push(Number(v.toFixed(1)));
   return out;
 };
 
-const BAYS = [
-  { cx: 76, lo: 40, up: 26 },
-  { cx: 143, lo: 44, up: 30 },
-  { cx: 210, lo: 58, up: 36 },
-  { cx: 277, lo: 44, up: 30 },
-  { cx: 344, lo: 40, up: 26 },
+/* Onion/Byzantine dome profile: widest slightly below mid-height, tapering to a point. */
+const onionPath = (cx: number, base: number, r: number, h: number) => {
+  const A = (k: number) => (cx + r * k).toFixed(1);
+  const Y = (t: number) => (base - h * t).toFixed(1);
+  return (
+    `M${A(-1)} ${Y(0)}` +
+    `C${A(-1.07)} ${Y(0.28)} ${A(-0.88)} ${Y(0.6)} ${A(-0.46)} ${Y(0.87)}` +
+    `C${A(-0.28)} ${Y(0.97)} ${A(-0.14)} ${Y(1)} ${A(0)} ${Y(1)}` +
+    `C${A(0.14)} ${Y(1)} ${A(0.28)} ${Y(0.97)} ${A(0.46)} ${Y(0.87)}` +
+    `C${A(0.88)} ${Y(0.6)} ${A(1.07)} ${Y(0.28)} ${A(1)} ${Y(0)}`
+  );
+};
+
+const onionRib = (cx: number, base: number, r: number, h: number, c: number) => {
+  const A = (k: number) => (cx + r * c * k).toFixed(1);
+  return (
+    `M${A(1)} ${base}C${A(1.04)} ${(base - h * 0.32).toFixed(1)} ${A(0.72)} ${(
+      base -
+      h * 0.7
+    ).toFixed(1)} ${cx} ${(base - h * 0.99).toFixed(1)}`
+  );
+};
+
+const onionBand = (cx: number, base: number, r: number, h: number, t: number) => {
+  const hw = r * Math.sqrt(Math.max(0, 1 - t * t)) * 0.97;
+  const y = (base - h * t).toFixed(1);
+  return `M${(cx - hw).toFixed(1)} ${y}q${hw.toFixed(1)} 3.4 ${(2 * hw).toFixed(1)} 0`;
+};
+
+const ROOF = 128;
+const LEDGE = 136;
+
+const PORTALS = [
+  { cx: 86, w: 40 },
+  { cx: 142, w: 44 },
+  { cx: 210, w: 62 },
+  { cx: 278, w: 44 },
+  { cx: 334, w: 40 },
 ];
+
+const GALLERY = [66, 108, 150, 192, 234, 276, 318, 360];
 
 const DOMES = [
-  { cx: 76, r: 22, h: 34 },
-  { cx: 143, r: 30, h: 46 },
-  { cx: 210, r: 44, h: 68 },
-  { cx: 277, r: 30, h: 46 },
-  { cx: 344, r: 22, h: 34 },
+  { cx: 76, r: 18, h: 26, base: 112, drum: 130, wins: [-8, 8], ww: 6, ribs: [-0.5, 0.5] },
+  { cx: 142, r: 24, h: 34, base: 104, drum: 130, wins: [-11, 0, 11], ww: 7, ribs: [-0.62, 0, 0.62] },
+  { cx: 210, r: 36, h: 50, base: 104, drum: 0, wins: [], ww: 0, ribs: [-0.74, -0.36, 0, 0.36, 0.74] },
+  { cx: 278, r: 24, h: 34, base: 104, drum: 130, wins: [-11, 0, 11], ww: 7, ribs: [-0.62, 0, 0.62] },
+  { cx: 344, r: 18, h: 26, base: 112, drum: 130, wins: [-8, 8], ww: 6, ribs: [-0.5, 0.5] },
 ];
 
-const PINNACLES = [
-  { x: 44, top: 92 },
-  { x: 110, top: 82 },
-  { x: 176, top: 70 },
-  { x: 244, top: 70 },
-  { x: 310, top: 82 },
-  { x: 376, top: 92 },
-];
+const SPIRES = [46, 104, 316, 374];
 
-function BasilicaDome({ cx, r, h }: { cx: number; r: number; h: number }) {
-  const base = 110;
+function BasilicaDome({ cx, r, h, base, drum, wins, ww, ribs }: (typeof DOMES)[number]) {
   const apex = base - h;
+  const dr = r * 0.84;
   return (
     <g>
-      <path d={domePath(cx, base, r, h)} />
-      <path d={domePath(cx, base, r * 0.82, h * 0.9)} strokeWidth="0.6" />
-      {[-0.55, -0.24, 0.24, 0.55].map((c) => (
-        <path
-          key={c}
-          strokeWidth="0.55"
-          d={`M${(cx + r * c).toFixed(1)} ${base}Q${(cx + r * c * 1.232).toFixed(1)} ${(
-            base -
-            h * 0.5
-          ).toFixed(1)} ${cx} ${apex.toFixed(1)}`}
-        />
+      <path d={onionPath(cx, base, r, h)} className="wm-bold" />
+      {ribs.map((c) => (
+        <path key={c} className="wm-fine" d={onionRib(cx, base, r, h, c)} />
       ))}
-      {[0.34, 0.62].map((t) => (
-        <path
-          key={t}
-          strokeWidth="0.5"
-          d={`M${(cx - domeHalf(r, t)).toFixed(1)} ${(base - h * t).toFixed(1)}h${(
-            2 *
-            domeHalf(r, t)
-          ).toFixed(1)}`}
-        />
+      {[0.46, 0.78].map((t) => (
+        <path key={t} className="wm-fine" d={onionBand(cx, base, r, h, t)} />
       ))}
-      <g strokeWidth="0.45" opacity="0.55">
-        {[0.12, 0.3, 0.48, 0.66].map((t) => {
-          const hw = domeHalf(r, t);
-          const y = base - h * t;
-          return <path key={t} d={`M${(cx + hw * 0.35).toFixed(1)} ${y.toFixed(1)}l5 5`} />;
-        })}
-      </g>
-      <path d={`M${cx - r - 3} ${base}h${2 * (r + 3)}`} strokeWidth="0.9" />
-      {range(cx - r + 5, cx + r - 5, 10).map((x) => (
-        <path key={x} strokeWidth="0.5" d={`M${x} ${base}v-6a3 3 0 0 1 6 0v6`} />
-      ))}
-      <path d={`M${cx - 5} ${apex.toFixed(1)}v-${(h * 0.16).toFixed(1)}h10v${(h * 0.16).toFixed(1)}`} strokeWidth="0.7" />
-      <path
-        d={`M${cx} ${(apex - h * 0.16 - 8).toFixed(1)}v-9m-4 5h8`}
-        strokeWidth="0.7"
-      />
-      <circle cx={cx} cy={apex - h * 0.16 - 10} r="1.6" strokeWidth="0.6" />
+      <path className="wm-bold" d={`M${(cx - r - 4).toFixed(1)} ${base}h${(2 * (r + 4)).toFixed(1)}`} />
+      {drum > 0 && (
+        <>
+          <path
+            className="wm-mid"
+            d={`M${(cx - dr).toFixed(1)} ${ROOF}V${base}h${(2 * dr).toFixed(1)}V${ROOF}`}
+          />
+          {wins.map((o) => (
+            <path
+              key={o}
+              className="wm-fine"
+              d={archPath(cx + o, ww, base + 7, ROOF - 3)}
+            />
+          ))}
+        </>
+      )}
+      <path className="wm-mid" d={`M${cx - 4.5} ${apex.toFixed(1)}v-9h9v9`} />
+      <circle className="wm-fine" cx={cx} cy={apex - 11.5} r="1.9" />
+      <path className="wm-mid" d={`M${cx} ${(apex - 13).toFixed(1)}v-8m-3.6 3.4h7.2`} />
     </g>
   );
 }
 
 function BasilicaPortal({ cx, w }: { cx: number; w: number }) {
-  const springY = 206;
+  const spring = 204;
+  const base = 238;
+  const door = w / 2 - 15;
   return (
     <g>
-      {[0, 5, 10].map((i) => (
-        <path key={i} d={archPath(cx, w, springY, 246, i)} />
-      ))}
-      <path d={archPath(cx, w, springY, 240, 14)} strokeWidth="0.6" />
-      {range(20, 160, 28).map((deg) => {
-        const a = (deg * Math.PI) / 180;
-        const rr = w / 2 - 8;
-        return (
-          <circle
-            key={deg}
-            cx={(cx - rr * Math.cos(a)).toFixed(1)}
-            cy={(springY - rr * Math.sin(a)).toFixed(1)}
-            r="1.1"
-            strokeWidth="0.5"
-          />
-        );
-      })}
-      <circle cx={cx} cy={springY - w / 2 + 4} r="2.6" strokeWidth="0.6" />
-      <path d={`M${cx} 246V${springY + 4}`} strokeWidth="0.7" />
-      <path d={`M${cx - w / 4} 246v-16h${w / 2}v16`} strokeWidth="0.6" />
-      {range(cx - w / 2 + 6, cx + w / 2 - 6, 5).map((x) => (
-        <path key={x} strokeWidth="0.45" d={`M${x} 246v-${(246 - springY - 6).toFixed(0)}`} opacity="0.5" />
-      ))}
-    </g>
-  );
-}
-
-function BasilicaLoggia({ cx, w }: { cx: number; w: number }) {
-  return (
-    <g>
-      <path d={archPath(cx, w, 134, 150)} />
-      <path d={archPath(cx, w, 134, 150, 4)} strokeWidth="0.6" />
-      <path d={`M${cx - w / 2 - 3} 150h${w + 6}`} strokeWidth="0.8" />
-      <path d={`M${cx - w / 4} 150v-13M${cx + w / 4} 150v-13`} strokeWidth="0.6" />
-      <path d={`M${cx - w / 4 - 1.6} 136h3.2M${cx + w / 4 - 1.6} 136h3.2`} strokeWidth="0.6" />
-      <path d={`M${cx} 130v-8m-3 3h6`} strokeWidth="0.6" />
+      <path className="wm-bold" d={archPath(cx, w, spring, base)} />
+      <path className="wm-mid" d={archPath(cx, w, spring, base, 6)} />
+      <path className="wm-fine" d={archPath(cx, w, spring, base, 12)} />
+      <path
+        className="wm-mid"
+        d={`M${(cx - door).toFixed(1)} ${base}v-${base - spring - 2}h${(2 * door).toFixed(
+          1,
+        )}v${base - spring - 2}`}
+      />
+      <path className="wm-fine" d={`M${cx} ${base}v-${base - spring - 2}`} />
     </g>
   );
 }
 
 function BasilicaHorse({ x, flip }: { x: number; flip: number }) {
   return (
-    <g transform={`translate(${x} 0) scale(${flip} 1)`} strokeWidth="0.7">
-      <path d="M-6 -7c1.6 -2.6 6.4 -2.6 8 0c-1.6 2 -6.4 2 -8 0z" />
-      <path d="M-5 -7v7M-2.6 -7v7M1 -7v7M4 -7v7" />
-      <path d="M2 -8.4c2.4 -0.6 3.4 -2.6 3.2 -4.6c1 -0.4 2 0.4 2 1.6c0 1.8 -1.4 3 -3 3.4" />
-      <path d="M-5.6 -8.6c-1.6 -1 -2.6 -0.4 -2.8 1" />
+    <g transform={`translate(${x} 0) scale(${flip} 1)`}>
+      <path className="wm-bold" d="M-7 -7.6c2 -3.4 8 -3.4 10 0c-2 2.8 -8 2.8 -10 0z" />
+      <path className="wm-mid" d="M-4.8 -7.8l-2 7.8M3.6 -7.8l2 7.8" />
+      <path className="wm-bold" d="M2.6 -9.4c2.8 -0.8 4 -3 3.6 -5.6c1.4 -0.4 2.4 0.6 2.4 2.2c0 2.2 -1.8 3.6 -3.6 4.2" />
+      <path className="wm-fine" d="M-6.6 -9.6c-1.8 -1 -3 -0.4 -3.2 1.2" />
     </g>
   );
 }
 
 function CastleWatermark() {
   return (
-    <svg viewBox="0 0 420 260" className="castle-watermark" aria-hidden="true">
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M20 246h380M32 252h356" />
+    <svg viewBox="0 0 420 250" className="castle-watermark" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+        {/* stylobate */}
+        <path className="wm-bold" d="M22 238h376M34 246h352M28 242h364" />
 
-        {BAYS.map((b) => (
-          <BasilicaPortal key={b.cx} cx={b.cx} w={b.lo} />
+        {/* ground arcade + bay joints */}
+        {PORTALS.map((p) => (
+          <BasilicaPortal key={p.cx} cx={p.cx} w={p.w} />
         ))}
-        {BAYS.map((b) => (
-          <BasilicaLoggia key={b.cx} cx={b.cx} w={b.up} />
+        {[56, 113, 172, 248, 307, 364].map((x) => (
+          <path key={x} className="wm-fine" d={`M${x} 238V200`} />
         ))}
+        <path className="wm-fine" d={`M${210 - 13} 200a13 13 0 0 1 26 0`} />
+        <circle className="wm-fine" cx={210} cy={180} r="3.4" />
 
-        <path d="M40 176h340M40 170h340" strokeWidth="0.7" />
-        {range(44, 372, 12).map((x) => (
-          <path key={x} strokeWidth="0.5" d={`M${x} 176l5 -6`} />
-        ))}
+        {/* main cornice */}
+        <path className="wm-bold" d="M38 158h344M38 165h344" />
 
-        <path d="M36 150h348M36 158h348" strokeWidth="0.9" />
-        {range(42, 380, 11).map((x) => (
-          <path key={x} strokeWidth="0.5" d={`M${x} 158v-8`} />
+        {/* upper loggia */}
+        {GALLERY.map((cx) => (
+          <path key={cx} className="wm-mid" d={archPath(cx, 30, 150, 158)} />
         ))}
-        {[60, 120, 180, 240, 300, 360].map((x) => (
-          <g key={x} strokeWidth="0.6">
-            <path d={`M${x} 150v-12M${x - 3} 142l6 -3M${x - 2} 150h4`} />
-            <circle cx={x} cy="134" r="2" />
-          </g>
+        {range(87, 340, 42).map((x) => (
+          <path key={x} className="wm-fine" d={`M${x} 158v-8`} />
         ))}
 
-        <path d="M34 116h352M34 110h352" />
-        {range(38, 382, 12).map((x) => (
-          <path key={x} strokeWidth="0.5" d={`M${x} 116v-4`} />
+        {/* balustrade ledge */}
+        <path className="wm-bold" d={`M38 ${ROOF}h344M38 ${LEDGE}h344`} />
+        {range(50, 372, 24).map((x) => (
+          <path key={x} className="wm-fine" d={`M${x} ${LEDGE}v-${LEDGE - ROOF}`} />
         ))}
 
+        {/* domes, tallest at the centre */}
         {DOMES.map((d) => (
           <BasilicaDome key={d.cx} {...d} />
         ))}
 
-        {PINNACLES.map((p) => (
-          <g key={p.x} strokeWidth="0.7">
-            <path d={`M${p.x - 4} 110l4 ${(p.top - 110).toFixed(0)}l4 ${(-p.top + 110).toFixed(0)}`} />
-            <circle cx={p.x} cy={p.top - 3} r="1.8" />
-            <path d={`M${p.x - 6} 110h12`} />
+        {/* corner pinnacles */}
+        {SPIRES.map((x) => (
+          <g key={x} className="wm-mid">
+            <path d={`M${x - 5} ${ROOF}l5 -34l5 34`} />
+            <path className="wm-fine" d={`M${x - 7} ${ROOF}h14`} />
+            <circle cx={x} cy={ROOF - 38} r="2" />
           </g>
         ))}
 
-        <g transform="translate(210 108) scale(1.2)">
-          <path d="M-27 0h54M-25 3h50" strokeWidth="0.7" />
-          {[-19, -7, 5, 17].map((o, i) => (
+        {/* bronze quadriga on the balustrade */}
+        <g transform="translate(210 128) scale(1.55)">
+          {[-19, -6.5, 6.5, 19].map((o, i) => (
             <BasilicaHorse key={o} x={o} flip={i % 2 ? -1 : 1} />
           ))}
-          <path d="M-4 -9a4 4 0 0 1 8 0v5h-8z" strokeWidth="0.7" />
-          <path d="M0 -13v-4m-3 2h6" strokeWidth="0.6" />
+          <path className="wm-bold" d="M-28 0h56" />
         </g>
       </g>
     </svg>
