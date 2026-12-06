@@ -31,10 +31,7 @@ export function DoorOpening({ onOpen }: { onOpen?: () => void }) {
           onClick={handleOpen}
           aria-label="Mở thiệp"
         >
-          <span className="wax-seal-inner">
-            <span className="wax-seal-monogram">VĐ·MA</span>
-            <span className="wax-seal-sub">09·01·27</span>
-          </span>
+          <span className="seal-date">09 · 01 · 2027</span>
         </button>
       </div>
       <div className="door-status">{isOpen ? 'Đang mở thiệp…' : 'Chạm vào dấu sáp để mở thiệp'}</div>
