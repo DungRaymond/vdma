@@ -34,40 +34,277 @@ const STORAGE_KEYS = {
   rsvp: 'vdma-wedding-rsvp-v1',
 };
 
+function CastleTower() {
+  return (
+    <g>
+      <path d="M0 120V0h44v120" />
+      <path d="M-4 4h52M-4 62h52M-4 112h52" />
+      <path d="M-8 0l30-48 30 48M0 -4l22-34 22 34" />
+      <path d="M-3 -8h50M3 -18h38M11 -28h22M18 -38h8" />
+      <path d="M22 -48V-60m-5 6h10" />
+      <path d="M10 56v-26a12 12 0 0 1 24 0v26z" />
+      <path d="M14 35h16M13 40h18M13 45h18M13 50h18" />
+      <path d="M14 100v-16a8 8 0 0 1 16 0v16zM22 100V80" />
+      <path d="M6 70h32M8 74h28" />
+    </g>
+  );
+}
+
 function CastleWatermark() {
+  const roseSpokes = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
+  const hatch = Array.from({ length: 7 }, (_, i) => 122 + i * 16);
   return (
     <svg viewBox="0 0 420 260" className="castle-watermark" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1.2">
-        <path d="M40 245h340" />
-        <path d="M76 245V126h44v119M300 245V126h44v119" />
-        <path d="M70 126l28-46 28 46M294 126l28-46 28 46" />
-        <path d="M120 245V98h180v147" />
-        <path d="M150 98V64h120v34" />
-        <path d="M144 64l66-46 66 46" />
-        <path d="M210 18V4m-5 6h10" />
-        <path d="M180 245v-58a30 30 0 0 1 60 0v58" />
-        <path d="M192 245v-56a18 18 0 0 1 36 0v56" />
-        <rect x="140" y="128" width="18" height="32" rx="9" />
-        <rect x="262" y="128" width="18" height="32" rx="9" />
-        <rect x="90" y="150" width="16" height="28" rx="8" />
-        <rect x="314" y="150" width="16" height="28" rx="8" />
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M28 246h364M40 252h340" />
+
+        <path d="M120 246V98h180v148" />
+        <path d="M120 112h180M120 224h180" />
+        <path d="M112 98l98-48 98 48M126 98l84-41 84 41" />
+        <path d="M210 46V24m-8 8h16" />
+        <circle cx="210" cy="21" r="2.4" />
+
+        <circle cx="210" cy="140" r="26" />
+        <circle cx="210" cy="140" r="23" />
+        <circle cx="210" cy="140" r="18" />
+        <circle cx="210" cy="140" r="7" />
+        {roseSpokes.map((a, i) => (
+          <path
+            key={i}
+            d={`M${(210 + 7 * Math.cos(a)).toFixed(1)} ${(140 + 7 * Math.sin(a)).toFixed(1)}L${(
+              210 +
+              18 * Math.cos(a)
+            ).toFixed(1)} ${(140 + 18 * Math.sin(a)).toFixed(1)}`}
+          />
+        ))}
+        <circle cx="210" cy="78" r="6" />
+        <path d="M210 68v20M200 78h20" />
+
+        <path d="M176 246v-56a34 34 0 0 1 68 0v56" />
+        <path d="M184 246v-50a26 26 0 0 1 52 0v50" />
+        <path d="M192 246v-44a18 18 0 0 1 36 0v44" />
+        <path d="M210 246v-62" />
+        <path d="M196 212h11v22h-11zM213 212h11v22h-11z" />
+        <circle cx="206" cy="228" r="1.3" />
+        <circle cx="214" cy="228" r="1.3" />
+        <path d="M174 242h72M168 248h84" />
+
+        <path d="M140 214v-46a11 11 0 0 1 22 0v46zM151 214V162M136 218h30" />
+        <path d="M258 214v-46a11 11 0 0 1 22 0v46zM269 214V162M254 218h30" />
+        <path d="M134 246V116m-4 -4h8M286 246V116m-4 -4h8" />
+
+        <g transform="translate(76 126)">
+          <CastleTower />
+        </g>
+        <g transform="translate(300 126)">
+          <CastleTower />
+        </g>
+
+        <path d="M40 246v-14M52 246v-14M64 246v-14M356 246v-14M368 246v-14M380 246v-14" />
+        <path d="M36 232h32M352 232h32" />
+
+        <g strokeWidth="0.8" opacity="0.75">
+          {hatch.map((y, i) => (
+            <path key={i} d={`M${296 - i * 2} ${y + 12}l8 -8`} />
+          ))}
+        </g>
       </g>
     </svg>
   );
 }
 
+type Pt = { x: number; y: number };
+type Curve = [Pt, Pt, Pt, Pt];
+
+const curvePoint = (c: Curve, t: number): Pt => {
+  const u = 1 - t;
+  return {
+    x: u ** 3 * c[0].x + 3 * u ** 2 * t * c[1].x + 3 * u * t ** 2 * c[2].x + t ** 3 * c[3].x,
+    y: u ** 3 * c[0].y + 3 * u ** 2 * t * c[1].y + 3 * u * t ** 2 * c[2].y + t ** 3 * c[3].y,
+  };
+};
+
+const curveAngle = (c: Curve, t: number) => {
+  const u = 1 - t;
+  const dx =
+    3 * u ** 2 * (c[1].x - c[0].x) + 6 * u * t * (c[2].x - c[1].x) + 3 * t ** 2 * (c[3].x - c[2].x);
+  const dy =
+    3 * u ** 2 * (c[1].y - c[0].y) + 6 * u * t * (c[2].y - c[1].y) + 3 * t ** 2 * (c[3].y - c[2].y);
+  return (Math.atan2(dy, dx) * 180) / Math.PI;
+};
+
+const curvePath = (c: Curve) =>
+  `M${c[0].x} ${c[0].y}C${c[1].x} ${c[1].y} ${c[2].x} ${c[2].y} ${c[3].x} ${c[3].y}`;
+
+const leafHalf = (L: number, t: number) => L * 0.32 * Math.sin(Math.PI * t) * (1 - 0.3 * t);
+
+function leafOutline(L: number, teeth: number) {
+  const step = L / teeth;
+  const parts = ['M0 0'];
+  for (let i = 1; i <= teeth; i++) {
+    const x = i * step;
+    parts.push(
+      `Q${(x - step * 0.5).toFixed(1)} ${(-leafHalf(L, (i - 0.5) / teeth) * 1.4).toFixed(1)} ${x.toFixed(
+        1,
+      )} ${(-leafHalf(L, i / teeth) * 0.42).toFixed(1)}`,
+    );
+  }
+  for (let i = teeth; i >= 1; i--) {
+    const x = i * step;
+    parts.push(
+      `Q${(x + step * 0.5).toFixed(1)} ${(leafHalf(L, (i - 0.5) / teeth) * 1.4).toFixed(1)} ${x.toFixed(
+        1,
+      )} ${(leafHalf(L, i / teeth) * 0.42).toFixed(1)}`,
+    );
+  }
+  parts.push('L0 0Z');
+  return parts.join(' ');
+}
+
+function leafVeins(L: number, teeth: number) {
+  const run = (L / teeth) * 0.95;
+  const parts = [`M1 0L${(L - 1).toFixed(1)} 0`];
+  for (let i = 1; i < teeth; i++) {
+    const x = (i * L) / teeth;
+    const h = leafHalf(L, i / teeth) * 0.86;
+    parts.push(`M${x.toFixed(1)} 0q${(run * 0.45).toFixed(1)} ${(-h * 0.4).toFixed(1)} ${run.toFixed(1)} ${(-h).toFixed(1)}`);
+    parts.push(`M${x.toFixed(1)} 0q${(run * 0.45).toFixed(1)} ${(h * 0.4).toFixed(1)} ${run.toFixed(1)} ${h.toFixed(1)}`);
+  }
+  return parts.join(' ');
+}
+
+type LeafSpec = { x: number; y: number; rot: number; L: number; teeth: number };
+
+function leavesOn(c: Curve, count: number, len: number, spread: number, teeth: number): LeafSpec[] {
+  return Array.from({ length: count }, (_, i) => {
+    const t = 0.08 + (i / Math.max(count - 1, 1)) * 0.86;
+    const p = curvePoint(c, t);
+    return {
+      x: p.x,
+      y: p.y,
+      rot: curveAngle(c, t) + (i % 2 === 0 ? spread : -spread),
+      L: len * (1 - 0.5 * t),
+      teeth: Math.max(4, teeth - Math.round(t * 2)),
+    };
+  });
+}
+
+const MAIN_STEM: Curve = [
+  { x: 70, y: 196 },
+  { x: 57, y: 150 },
+  { x: 66, y: 82 },
+  { x: 88, y: 26 },
+];
+
+const SIDE_STEMS: Curve[] = [
+  [
+    { x: 63, y: 159 },
+    { x: 51, y: 154 },
+    { x: 38, y: 147 },
+    { x: 28, y: 129 },
+  ],
+  [
+    { x: 69, y: 117 },
+    { x: 84, y: 113 },
+    { x: 100, y: 106 },
+    { x: 112, y: 91 },
+  ],
+  [
+    { x: 77, y: 75 },
+    { x: 68, y: 67 },
+    { x: 60, y: 58 },
+    { x: 51, y: 47 },
+  ],
+];
+
+const SPRIG_LEAVES: LeafSpec[] = [
+  ...leavesOn(MAIN_STEM, 11, 34, 56, 7),
+  ...leavesOn(SIDE_STEMS[0], 5, 19, 52, 5),
+  ...leavesOn(SIDE_STEMS[1], 5, 19, 54, 5),
+  ...leavesOn(SIDE_STEMS[2], 4, 16, 50, 4),
+];
+
+const PETALS = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
+const STAMENS = Array.from({ length: 6 }, (_, i) => (i * Math.PI) / 3 + 0.4);
+
+const SPRIG_FLOWERS: Array<[number, number, number, number]> = [
+  [89, 23, 1, 0],
+  [104, 33, 0.78, 22],
+  [76, 33, 0.72, -14],
+  [96, 46, 0.55, 38],
+  [26, 124, 0.6, 12],
+];
+
+const SPRIG_BERRIES: Array<[number, number]> = [
+  [112, 91],
+  [51, 47],
+  [61, 176],
+];
+
 function FloralBranch({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 140 200" className={className} aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-        <path d="M72 190C66 140 68 88 86 24" />
-        <path d="M69 148c-22-8-38-24-40-44 20 2 34 16 40 44z" fill="currentColor" fillOpacity="0.1" />
-        <path d="M70 116c22-6 38-22 42-42-20 0-34 14-42 42z" fill="currentColor" fillOpacity="0.1" />
-        <path d="M76 78c-18-10-28-24-28-40 16 4 24 18 28 40z" fill="currentColor" fillOpacity="0.12" />
-        <circle cx="88" cy="24" r="10" fill="currentColor" fillOpacity="0.16" />
-        <circle cx="72" cy="34" r="7" fill="currentColor" fillOpacity="0.12" />
-        <circle cx="102" cy="36" r="7" fill="currentColor" fillOpacity="0.12" />
-        <circle cx="48" cy="96" r="5" fill="currentColor" fillOpacity="0.16" />
+      <g stroke="currentColor" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d={curvePath(MAIN_STEM)} strokeWidth="1.4" />
+        {SIDE_STEMS.map((c, i) => (
+          <path key={i} d={curvePath(c)} strokeWidth="1" />
+        ))}
+
+        {SPRIG_LEAVES.map((lf, i) => (
+          <g key={i} transform={`translate(${lf.x.toFixed(1)} ${lf.y.toFixed(1)}) rotate(${lf.rot.toFixed(1)})`}>
+            <path d={leafOutline(lf.L, lf.teeth)} strokeWidth="0.85" fill="currentColor" fillOpacity="0.1" />
+            <path d={leafVeins(lf.L, lf.teeth)} strokeWidth="0.4" opacity="0.85" />
+          </g>
+        ))}
+
+        {SPRIG_FLOWERS.map(([x, y, s, r], i) => (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+            {PETALS.map((a, j) => (
+              <ellipse
+                key={j}
+                cx={(6.4 * Math.cos(a)).toFixed(1)}
+                cy={(6.4 * Math.sin(a)).toFixed(1)}
+                rx="4.6"
+                ry="2.6"
+                transform={`rotate(${((a * 180) / Math.PI).toFixed(1)} ${(6.4 * Math.cos(a)).toFixed(1)} ${(
+                  6.4 * Math.sin(a)
+                ).toFixed(1)})`}
+                strokeWidth="0.7"
+                fill="currentColor"
+                fillOpacity="0.12"
+              />
+            ))}
+            <circle r="2.7" strokeWidth="0.6" fill="currentColor" fillOpacity="0.2" />
+            {STAMENS.map((a, j) => (
+              <path
+                key={j}
+                strokeWidth="0.45"
+                d={`M0 0l${(5.4 * Math.cos(a)).toFixed(1)} ${(5.4 * Math.sin(a)).toFixed(1)}`}
+              />
+            ))}
+          </g>
+        ))}
+
+        {SPRIG_BERRIES.map(([x, y], i) => (
+          <g key={i} strokeWidth="0.7">
+            <path d={`M${x} ${y}l-5 -6M${x} ${y}l2 -8M${x} ${y}l6 -4`} />
+            <circle cx={x - 5.6} cy={y - 7.4} r="2.5" fill="currentColor" fillOpacity="0.16" />
+            <circle cx={x + 1.6} cy={y - 9.4} r="2.1" fill="currentColor" fillOpacity="0.16" />
+            <circle cx={x + 6.8} cy={y - 5.2} r="1.8" fill="currentColor" fillOpacity="0.16" />
+          </g>
+        ))}
+
+        <path
+          d="M88 26c8-8 16-5 16 3c0 6-6 9-10 6c-3-2-2-6 1-7M70 196c-6 4-14 3-17-3"
+          strokeWidth="0.7"
+        />
+        <path d="M63 159c-4-6-2-12 4-13M69 117c5-5 12-3 14 3" strokeWidth="0.6" />
       </g>
     </svg>
   );
@@ -318,13 +555,6 @@ export default function Home() {
     }
   };
 
-  const scrollByStep = (direction: -1 | 1) => {
-    setAutoScrolling(false);
-    const el = scrollContainerRef.current;
-    if (!el) return;
-    el.scrollBy({ top: direction * el.clientHeight * 0.75, behavior: 'smooth' });
-  };
-
   const handleWishSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const name = wishName.trim();
@@ -486,12 +716,7 @@ export default function Home() {
                 {/* Tilted Polaroid card with continuous 3.1s float */}
                 <div className="hero-polaroid animation-float">
                   <div className="polaroid-photo">
-                    <svg viewBox="0 0 120 120" width="76" height="76" aria-hidden="true">
-                      <circle cx="46" cy="46" r="14" fill="#f0d497" opacity="0.9" />
-                      <circle cx="74" cy="48" r="13" fill="#e8c3b9" opacity="0.9" />
-                      <path d="M24 108c2-24 16-36 28-36s20 12 22 36" fill="#ece4d8" opacity="0.88" />
-                      <path d="M52 108c2-22 14-34 26-34s22 12 24 34" fill="#f0d497" opacity="0.72" />
-                    </svg>
+                    <img src="/hero-couple.webp" alt="Việt Dũng và Minh Anh" />
                   </div>
                   <div className="polaroid-caption">09.01.2027</div>
                 </div>
@@ -875,16 +1100,6 @@ export default function Home() {
             <span className="rail-label">Điện thoại</span>
           </button>
         </aside>
-
-        {/* Outer Desktop Scroll Up / Down Buttons */}
-        <div className="scroll-nav-btns" aria-label="Điều hướng cuộn">
-          <button type="button" onClick={() => scrollByStep(-1)} aria-label="Cuộn lên">
-            ▲
-          </button>
-          <button type="button" onClick={() => scrollByStep(1)} aria-label="Cuộn xuống">
-            ▼
-          </button>
-        </div>
       </div>
 
       {/* Gift QR Modal */}

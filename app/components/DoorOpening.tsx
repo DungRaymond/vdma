@@ -22,7 +22,7 @@ export function DoorOpening({ onOpen }: { onOpen?: () => void }) {
   };
 
   return (
-    <div className={`door-opening-root ${isOpen ? 'open' : ''}`}>
+    <div className={`door-opening-root ${isOpen ? 'open' : ''}`} onClick={handleOpen}>
       <div className="door door-left">
         <img className="door-cover" src="/card-cover.webp" alt="" aria-hidden="true" />
       </div>
@@ -36,7 +36,7 @@ export function DoorOpening({ onOpen }: { onOpen?: () => void }) {
         />
       </div>
       <div className="seal-date">09 · 01 · 2027</div>
-      <div className="door-status">{isOpen ? 'Đang mở thiệp…' : 'Chạm vào dấu sáp để mở thiệp'}</div>
+      <div className="door-status">{isOpen ? 'Đang mở thiệp…' : 'Chạm vào thiệp để mở'}</div>
     </div>
   );
 }
