@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&family=The+Nautigal:wght@400;700&family=Viaoda+Libre&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=The+Nautigal:wght@400;700&family=Viaoda+Libre&display=swap');
 
 :root {
   --cream: #ece4d8;
@@ -21,7 +21,7 @@ body {
   padding: 0;
   background: #fafafa;
   color: var(--ink);
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Be Vietnam Pro', sans-serif;
 }
 
 button {
@@ -96,7 +96,6 @@ button {
   z-index: 60;
   overflow: hidden;
   display: flex;
-  cursor: pointer;
 }
 
 .door-opening-root.open {
@@ -144,9 +143,18 @@ button {
   place-items: center;
   transition: transform var(--door-duration) ease-in-out;
   z-index: 2;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.wax-seal:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 6px;
 }
 
 .wax-seal-inner {
+  display: block;
   text-align: center;
   color: var(--burgundy);
 }

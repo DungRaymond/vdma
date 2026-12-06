@@ -171,7 +171,8 @@ export default function Home() {
 
   useEffect(() => {
     setShareUrl(window.location.href);
-    musicRef.current = new AmbientMusicPlayer();
+    musicRef.current = new AmbientMusicPlayer(setMusicPlaying);
+    void musicRef.current.start();
     return () => {
       musicRef.current?.dispose();
     };
@@ -860,7 +861,7 @@ export default function Home() {
 
               <div className="gift-person-card bride-card">
                 <span className="gift-role">Cô dâu</span>
-                <strong>Trần Minh Anh</strong>
+                <strong>Vũ Minh Anh</strong>
                 <div className="gift-qr-box">
                   <SvgQrCode seed="MINH-ANH-BRIDE" color="#7a1c38" />
                 </div>
