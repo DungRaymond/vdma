@@ -23,17 +23,19 @@ export function DoorOpening({ onOpen }: { onOpen?: () => void }) {
 
   return (
     <div className={`door-opening-root ${isOpen ? 'open' : ''}`}>
-      <div className="door door-left" />
+      <div className="door door-left">
+        <img className="door-cover" src="/card-cover.webp" alt="" aria-hidden="true" />
+      </div>
       <div className="door door-right">
+        <img className="door-cover" src="/card-cover.webp" alt="" aria-hidden="true" />
         <button
           type="button"
           className="wax-seal"
           onClick={handleOpen}
           aria-label="Mở thiệp"
-        >
-          <span className="seal-date">09 · 01 · 2027</span>
-        </button>
+        />
       </div>
+      <div className="seal-date">09 · 01 · 2027</div>
       <div className="door-status">{isOpen ? 'Đang mở thiệp…' : 'Chạm vào dấu sáp để mở thiệp'}</div>
     </div>
   );
