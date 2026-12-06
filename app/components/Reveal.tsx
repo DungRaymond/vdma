@@ -6,6 +6,7 @@ interface RevealProps {
   animation?: 'fadeIn' | 'fadeInUp';
   duration?: number;
   delay?: number;
+  enabled?: boolean;
   scrollContainerRef?: React.RefObject<HTMLElement | null>;
   className?: string;
   children: React.ReactNode;
@@ -15,6 +16,7 @@ export function Reveal({
   animation = 'fadeIn',
   duration = 1.5,
   delay = 0,
+  enabled = true,
   scrollContainerRef,
   className = '',
   children,
@@ -24,7 +26,7 @@ export function Reveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || revealed) return;
+    if (!enabled || !el || revealed) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -45,7 +47,7 @@ export function Reveal({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [revealed, scrollContainerRef]);
+  }, [enabled, revealed, scrollContainerRef]);
 
   return (
     <div

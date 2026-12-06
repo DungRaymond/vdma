@@ -1,12 +1,11 @@
 // File-based background music with autoplay attempt and one-gesture fallback.
-// shortcut: browsers block audible autoplay until a user gesture; the unlock listener covers that, upgrade to a visible prompt if a softer entry is needed.
 
-const SRC = '/bgm-96k.mp3';
+const SRC = '/biendao.mp3';
 
 export class AmbientMusicPlayer {
   private el: HTMLAudioElement | null = null;
   private onChange: (playing: boolean) => void;
-  private unlock: (() => void) | null = null;
+  private unlock: ((e: Event) => void) | null = null;
 
   constructor(onChange: (playing: boolean) => void = () => {}) {
     this.onChange = onChange;
@@ -24,6 +23,10 @@ export class AmbientMusicPlayer {
       this.el = el;
     }
     return this.el;
+  }
+
+  isPlaying(): boolean {
+    return Boolean(this.el && !this.el.paused);
   }
 
   async start(): Promise<boolean> {
@@ -55,15 +58,22 @@ export class AmbientMusicPlayer {
   }
 
   private armUnlock() {
-    if (this.unlock) return;
-    this.unlock = () => void this.start();
-    window.addEventListener('pointerdown', this.unlock, { once: true });
-    window.addEventListener('keydown', this.unlock, { once: true });
+    if (this.unlock || typeof window === 'undefined') return;
+    this.unlock = (e: Event) => {
+      // Do not race with direct clicks on the music toggle button
+      if (e.target instanceof Element && e.target.closest('#audio-control-wrapper')) {
+        return;
+      }
+      this.removeUnlock();
+      void this.start();
+    };
+    window.addEventListener('click', this.unlock);
+    window.addEventListener('keydown', this.unlock);
   }
 
   private removeUnlock() {
-    if (!this.unlock) return;
-    window.removeEventListener('pointerdown', this.unlock);
+    if (!this.unlock || typeof window === 'undefined') return;
+    window.removeEventListener('click', this.unlock);
     window.removeEventListener('keydown', this.unlock);
     this.unlock = null;
   }

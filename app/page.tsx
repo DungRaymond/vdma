@@ -1,5 +1,6 @@
 'use client';
 
+import QRCode from 'qrcode';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AmbientMusicPlayer } from './components/AmbientMusic';
 import { DoorOpening } from './components/DoorOpening';
@@ -27,49 +28,11 @@ const WISH_SUGGESTIONS = [
   'Chúc cuộc sống hôn nhân của hai bạn luôn ngập tràn tiếng cười.',
 ];
 
-// Deterministic SVG QR matrix generator (decorative scannable-style pattern)
-function SvgQrCode({ seed, color = '#511419' }: { seed: string; color?: string }) {
-  const size = 21;
-  const cells: Array<{ x: number; y: number }> = [];
-  let hash = 2166136261;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash ^= seed.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-
-  const isFinder = (r: number, c: number) =>
-    (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-
-  for (let r = 0; r < size; r += 1) {
-    for (let c = 0; c < size; c += 1) {
-      if (isFinder(r, c)) continue;
-      const v = (hash ^ (r * 31 + c * 17)) >>> 0;
-      if (v % 3 === 0 || (r + c + v) % 5 === 0) {
-        cells.push({ x: c, y: r });
-      }
-    }
-  }
-
-  return (
-    <svg viewBox="0 0 21 21" className="qr-svg" role="img" aria-label={`Mã QR ${seed}`}>
-      <rect width="21" height="21" fill="#ffffff" />
-      {[
-        [0, 0],
-        [14, 0],
-        [0, 14],
-      ].map(([fx, fy], idx) => (
-        <g key={idx}>
-          <rect x={fx} y={fy} width="7" height="7" fill={color} />
-          <rect x={fx + 1} y={fy + 1} width="5" height="5" fill="#ffffff" />
-          <rect x={fx + 2} y={fy + 2} width="3" height="3" fill={color} />
-        </g>
-      ))}
-      {cells.map((cell, idx) => (
-        <rect key={idx} x={cell.x} y={cell.y} width="1" height="1" fill={color} />
-      ))}
-    </svg>
-  );
-}
+const STORAGE_KEYS = {
+  wishes: 'vdma-wedding-wishes-v1',
+  liked: 'vdma-wedding-liked-v1',
+  rsvp: 'vdma-wedding-rsvp-v1',
+};
 
 function CastleWatermark() {
   return (
@@ -138,8 +101,10 @@ function CrayonHeart() {
 
 export default function Home() {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const dropdownWrapRef = useRef<HTMLDivElement | null>(null);
   const musicRef = useRef<AmbientMusicPlayer | null>(null);
 
+  const [doorOpened, setDoorOpened] = useState(false);
   const [countdown, setCountdown] = useState([0, 0, 0, 0]);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [autoScrolling, setAutoScrolling] = useState(false);
@@ -154,10 +119,12 @@ export default function Home() {
   const [wishesOpen, setWishesOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(false);
+  const [rsvpSavedName, setRsvpSavedName] = useState<string | null>(null);
   const [phoneQrOpen, setPhoneQrOpen] = useState(false);
   const [calendarMenuOpen, setCalendarMenuOpen] = useState(false);
   const [toast, setToast] = useState('');
   const [shareUrl, setShareUrl] = useState('https://vietdung-minhanh.wedding');
+  const [phoneQrUrl, setPhoneQrUrl] = useState('');
 
   const toastTimerRef = useRef<number | null>(null);
 
@@ -171,12 +138,82 @@ export default function Home() {
 
   useEffect(() => {
     setShareUrl(window.location.href);
+
+    try {
+      const savedWishes = localStorage.getItem(STORAGE_KEYS.wishes);
+      if (savedWishes) {
+        const parsed = JSON.parse(savedWishes) as WishItem[];
+        if (Array.isArray(parsed) && parsed.length > 0) setWishes(parsed);
+      }
+      const savedLiked = localStorage.getItem(STORAGE_KEYS.liked);
+      if (savedLiked === 'true') {
+        setLiked(true);
+        setLikeCount(13);
+      }
+      const savedRsvp = localStorage.getItem(STORAGE_KEYS.rsvp);
+      if (savedRsvp) setRsvpSavedName(savedRsvp);
+    } catch {
+      // Ignore storage restrictions
+    }
+
     musicRef.current = new AmbientMusicPlayer(setMusicPlaying);
     void musicRef.current.start();
     return () => {
       musicRef.current?.dispose();
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
     };
   }, []);
+
+  // Generate real scannable QR code for the current invitation URL
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(shareUrl, {
+      width: 240,
+      margin: 2,
+      color: { dark: '#511419', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (active) setPhoneQrUrl(url);
+      })
+      .catch(() => {
+        if (active) setPhoneQrUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [shareUrl]);
+
+  // Escape key closes open modals/sheets/dropdowns
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setGiftOpen(false);
+      setRsvpOpen(false);
+      setPhoneQrOpen(false);
+      setWishesOpen(false);
+      setCalendarMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Close calendar dropdown on outside click
+  useEffect(() => {
+    if (!calendarMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        dropdownWrapRef.current &&
+        e.target instanceof Node &&
+        !dropdownWrapRef.current.contains(e.target)
+      ) {
+        setCalendarMenuOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [calendarMenuOpen]);
 
   // Countdown tick
   useEffect(() => {
@@ -232,12 +269,10 @@ export default function Home() {
   const toggleMusic = async () => {
     const player = musicRef.current;
     if (!player) return;
-    if (musicPlaying) {
+    if (player.isPlaying()) {
       player.stop();
-      setMusicPlaying(false);
     } else {
       const ok = await player.start();
-      setMusicPlaying(ok);
       if (!ok) notify('Trình duyệt chưa hỗ trợ phát âm thanh.');
     }
   };
@@ -246,6 +281,11 @@ export default function Home() {
     setLiked((prev) => {
       const next = !prev;
       setLikeCount((c) => (next ? c + 1 : Math.max(0, c - 1)));
+      try {
+        localStorage.setItem(STORAGE_KEYS.liked, String(next));
+      } catch {
+        // Ignore storage errors
+      }
       return next;
     });
   };
@@ -295,7 +335,15 @@ export default function Home() {
       name,
       message,
     };
-    setWishes((prev) => [newItem, ...prev]);
+    setWishes((prev) => {
+      const next = [newItem, ...prev];
+      try {
+        localStorage.setItem(STORAGE_KEYS.wishes, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
     setLatestWishId(newItem.id);
     setWishName('');
     setWishMsg('');
@@ -350,8 +398,13 @@ export default function Home() {
     <div className="zen-stage">
       <div className="zen-frame-wrap">
         <main className="zen-card-frame">
-          {/* Auto-opening burgundy velvet double doors with wax seal */}
-          <DoorOpening />
+          {/* Burgundy velvet double doors with wax seal */}
+          <DoorOpening
+            onOpen={() => {
+              setDoorOpened(true);
+              void musicRef.current?.start();
+            }}
+          />
 
           {/* Top-left auto-scroll play button */}
           {!autoScrolling && (
@@ -391,7 +444,7 @@ export default function Home() {
           </button>
 
           {/* Bottom-left floating wish bubbles */}
-          <FloatingWishes wishes={wishes} latestWishId={latestWishId} />
+          <FloatingWishes wishes={wishes} latestWishId={latestWishId} active={doorOpened} />
 
           {/* Scrollable 500px-wide invitation canvas */}
           <div ref={scrollContainerRef} className="zen-scroll-container custom-scrollbar">
@@ -399,7 +452,12 @@ export default function Home() {
             <section className="hero-section">
               <CastleWatermark />
 
-              <Reveal animation="fadeIn" duration={1.6} scrollContainerRef={scrollContainerRef}>
+              <Reveal
+                animation="fadeIn"
+                duration={1.6}
+                enabled={doorOpened}
+                scrollContainerRef={scrollContainerRef}
+              >
                 <div className="hero-eyebrow">TRÂN TRỌNG BÁO TIN LỄ THÀNH HÔN</div>
                 <h1 className="hero-title">SAVE THE DATE</h1>
                 <div className="hero-names">Việt Dũng &amp; Minh Anh</div>
@@ -410,6 +468,7 @@ export default function Home() {
                 animation="fadeIn"
                 duration={1.5}
                 delay={0.2}
+                enabled={doorOpened}
                 scrollContainerRef={scrollContainerRef}
                 className="hero-envelope-stage"
               >
@@ -545,7 +604,7 @@ export default function Home() {
                   </div>
 
                   <div className="calendar-actions">
-                    <div className="dropdown-wrap">
+                    <div className="dropdown-wrap" ref={dropdownWrapRef}>
                       <button
                         type="button"
                         className="pill-btn cream-pill"
@@ -636,8 +695,8 @@ export default function Home() {
                       <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
                       <circle cx="12" cy="11" r="2.2" />
                     </svg>
-                    <span className="map-pill-short">Mở</span>
-                    <span className="map-pill-long">Mở trong Google Map</span>
+                    <span>Mở</span>
+                    <span className="map-pill-extra">&nbsp;trong Google Map</span>
                   </a>
                 </div>
               </Reveal>
@@ -700,17 +759,18 @@ export default function Home() {
                 if (e.target === e.currentTarget) setWishesOpen(false);
               }}
             >
-              <section className="blessing-box-popup" role="dialog" aria-label="Gửi lời chúc">
+              <div className="blessing-sheet-shell">
                 <div className="bless-logo" aria-hidden="true">♥</div>
-                <button
-                  type="button"
-                  className="sheet-close"
-                  onClick={() => setWishesOpen(false)}
-                  aria-label="Đóng hộp lời chúc"
-                >
-                  ×
-                </button>
-                <h3>Lời chúc yêu thương</h3>
+                <section className="blessing-box-popup" role="dialog" aria-label="Gửi lời chúc">
+                  <button
+                    type="button"
+                    className="sheet-close"
+                    onClick={() => setWishesOpen(false)}
+                    aria-label="Đóng hộp lời chúc"
+                  >
+                    ×
+                  </button>
+                  <h3>Lời chúc yêu thương</h3>
                 <form onSubmit={handleWishSubmit} className="wish-form">
                   <input
                     type="text"
@@ -748,7 +808,8 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-              </section>
+                </section>
+              </div>
             </div>
           )}
         </main>
@@ -846,34 +907,38 @@ export default function Home() {
                 <span className="gift-role">Chú rể</span>
                 <strong>Nguyễn Việt Dũng</strong>
                 <div className="gift-qr-box">
-                  <SvgQrCode seed="VIET-DUNG-GROOM" color="#1e3a5f" />
+                  <img
+                    src="/qr-mung-cuoi.png"
+                    alt="Mã QR mừng cưới Nguyễn Việt Dũng"
+                    className="qr-svg"
+                  />
                 </div>
-                <small>Ngân hàng Techcombank</small>
-                <div className="gift-stk">1903 8888 6688</div>
-                <button
-                  type="button"
+                <a
+                  href="/qr-mung-cuoi.png"
+                  download="qr-mung-cuoi-viet-dung-minh-anh.png"
                   className="copy-stk-btn"
-                  onClick={() => copyText('190388886688', 'STK chú rể')}
                 >
-                  Sao chép STK
-                </button>
+                  Tải mã QR
+                </a>
               </div>
 
               <div className="gift-person-card bride-card">
                 <span className="gift-role">Cô dâu</span>
                 <strong>Vũ Minh Anh</strong>
                 <div className="gift-qr-box">
-                  <SvgQrCode seed="MINH-ANH-BRIDE" color="#7a1c38" />
+                  <img
+                    src="/qr-mung-cuoi.png"
+                    alt="Mã QR mừng cưới Vũ Minh Anh"
+                    className="qr-svg"
+                  />
                 </div>
-                <small>Ngân hàng Vietcombank</small>
-                <div className="gift-stk">0011 0099 2027</div>
-                <button
-                  type="button"
+                <a
+                  href="/qr-mung-cuoi.png"
+                  download="qr-mung-cuoi-viet-dung-minh-anh.png"
                   className="copy-stk-btn"
-                  onClick={() => copyText('001100992027', 'STK cô dâu')}
                 >
-                  Sao chép STK
-                </button>
+                  Tải mã QR
+                </a>
               </div>
             </div>
           </section>
@@ -893,7 +958,11 @@ export default function Home() {
               ×
             </button>
             <h2 id="rsvp-title">Hẹn gặp bạn nhé</h2>
-            <p className="modal-sub">Cho chúng mình biết bạn có thể đến chung vui không.</p>
+            <p className="modal-sub">
+              {rsvpSavedName
+                ? `Bạn đã xác nhận với tên ${rsvpSavedName}. Có thể gửi cập nhật lại nếu cần.`
+                : 'Cho chúng mình biết bạn có thể đến chung vui không.'}
+            </p>
             <form
               className="rsvp-form"
               onSubmit={(e) => {
@@ -901,6 +970,12 @@ export default function Home() {
                 const data = new FormData(e.currentTarget);
                 const guest = String(data.get('guest') ?? '').trim();
                 if (!guest) return;
+                setRsvpSavedName(guest);
+                try {
+                  localStorage.setItem(STORAGE_KEYS.rsvp, guest);
+                } catch {
+                  // Ignore storage errors
+                }
                 notify(`Cảm ơn ${guest}, chúng mình đã ghi nhận lời xác nhận.`);
                 setRsvpOpen(false);
               }}
@@ -945,7 +1020,9 @@ export default function Home() {
             <h2 id="phone-qr-title">Xem trên điện thoại</h2>
             <p className="modal-sub">Quét mã QR để mở thiệp cưới trên thiết bị di động</p>
             <div className="phone-qr-wrap">
-              <SvgQrCode seed={shareUrl} color="#511419" />
+              {phoneQrUrl && (
+                <img src={phoneQrUrl} alt="Mã QR mở thiệp cưới trên điện thoại" className="qr-svg" />
+              )}
             </div>
             <button
               type="button"
