@@ -1,6 +1,6 @@
 // File-based background music with autoplay attempt and one-gesture fallback.
 
-const SRC = '/biendao.mp3';
+const SRC = '/bgm.mp3';
 
 export class AmbientMusicPlayer {
   private el: HTMLAudioElement | null = null;
