@@ -34,25 +34,157 @@ const STORAGE_KEYS = {
   rsvp: 'vdma-wedding-rsvp-v1',
 };
 
-function CastleTower() {
+const archPath = (cx: number, w: number, springY: number, baseY: number, inset = 0) => {
+  const r = w / 2 - inset;
+  return `M${(cx - r).toFixed(1)} ${baseY}V${springY}a${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(
+    2 * r
+  ).toFixed(1)} 0V${baseY}`;
+};
+
+const domePath = (cx: number, base: number, r: number, h: number) =>
+  `M${(cx - r).toFixed(1)} ${base}Q${(cx - r * 1.232).toFixed(1)} ${(base - h * 0.5).toFixed(1)} ${cx} ${(
+    base - h
+  ).toFixed(
+    1,
+  )}Q${(cx + r * 1.232).toFixed(1)} ${(base - h * 0.5).toFixed(1)} ${(cx + r).toFixed(1)} ${base}`;
+
+const domeHalf = (r: number, t: number) => r * Math.sqrt(Math.max(0, 1 - t * t));
+
+const range = (from: number, to: number, step: number) => {
+  const out: number[] = [];
+  for (let v = from; v <= to + 0.001; v += step) out.push(Number(v.toFixed(1)));
+  return out;
+};
+
+const BAYS = [
+  { cx: 76, lo: 40, up: 26 },
+  { cx: 143, lo: 44, up: 30 },
+  { cx: 210, lo: 58, up: 36 },
+  { cx: 277, lo: 44, up: 30 },
+  { cx: 344, lo: 40, up: 26 },
+];
+
+const DOMES = [
+  { cx: 76, r: 22, h: 34 },
+  { cx: 143, r: 30, h: 46 },
+  { cx: 210, r: 44, h: 68 },
+  { cx: 277, r: 30, h: 46 },
+  { cx: 344, r: 22, h: 34 },
+];
+
+const PINNACLES = [
+  { x: 44, top: 92 },
+  { x: 110, top: 82 },
+  { x: 176, top: 70 },
+  { x: 244, top: 70 },
+  { x: 310, top: 82 },
+  { x: 376, top: 92 },
+];
+
+function BasilicaDome({ cx, r, h }: { cx: number; r: number; h: number }) {
+  const base = 110;
+  const apex = base - h;
   return (
     <g>
-      <path d="M0 120V0h44v120" />
-      <path d="M-4 4h52M-4 62h52M-4 112h52" />
-      <path d="M-8 0l30-48 30 48M0 -4l22-34 22 34" />
-      <path d="M-3 -8h50M3 -18h38M11 -28h22M18 -38h8" />
-      <path d="M22 -48V-60m-5 6h10" />
-      <path d="M10 56v-26a12 12 0 0 1 24 0v26z" />
-      <path d="M14 35h16M13 40h18M13 45h18M13 50h18" />
-      <path d="M14 100v-16a8 8 0 0 1 16 0v16zM22 100V80" />
-      <path d="M6 70h32M8 74h28" />
+      <path d={domePath(cx, base, r, h)} />
+      <path d={domePath(cx, base, r * 0.82, h * 0.9)} strokeWidth="0.6" />
+      {[-0.55, -0.24, 0.24, 0.55].map((c) => (
+        <path
+          key={c}
+          strokeWidth="0.55"
+          d={`M${(cx + r * c).toFixed(1)} ${base}Q${(cx + r * c * 1.232).toFixed(1)} ${(
+            base -
+            h * 0.5
+          ).toFixed(1)} ${cx} ${apex.toFixed(1)}`}
+        />
+      ))}
+      {[0.34, 0.62].map((t) => (
+        <path
+          key={t}
+          strokeWidth="0.5"
+          d={`M${(cx - domeHalf(r, t)).toFixed(1)} ${(base - h * t).toFixed(1)}h${(
+            2 *
+            domeHalf(r, t)
+          ).toFixed(1)}`}
+        />
+      ))}
+      <g strokeWidth="0.45" opacity="0.55">
+        {[0.12, 0.3, 0.48, 0.66].map((t) => {
+          const hw = domeHalf(r, t);
+          const y = base - h * t;
+          return <path key={t} d={`M${(cx + hw * 0.35).toFixed(1)} ${y.toFixed(1)}l5 5`} />;
+        })}
+      </g>
+      <path d={`M${cx - r - 3} ${base}h${2 * (r + 3)}`} strokeWidth="0.9" />
+      {range(cx - r + 5, cx + r - 5, 10).map((x) => (
+        <path key={x} strokeWidth="0.5" d={`M${x} ${base}v-6a3 3 0 0 1 6 0v6`} />
+      ))}
+      <path d={`M${cx - 5} ${apex.toFixed(1)}v-${(h * 0.16).toFixed(1)}h10v${(h * 0.16).toFixed(1)}`} strokeWidth="0.7" />
+      <path
+        d={`M${cx} ${(apex - h * 0.16 - 8).toFixed(1)}v-9m-4 5h8`}
+        strokeWidth="0.7"
+      />
+      <circle cx={cx} cy={apex - h * 0.16 - 10} r="1.6" strokeWidth="0.6" />
+    </g>
+  );
+}
+
+function BasilicaPortal({ cx, w }: { cx: number; w: number }) {
+  const springY = 206;
+  return (
+    <g>
+      {[0, 5, 10].map((i) => (
+        <path key={i} d={archPath(cx, w, springY, 246, i)} />
+      ))}
+      <path d={archPath(cx, w, springY, 240, 14)} strokeWidth="0.6" />
+      {range(20, 160, 28).map((deg) => {
+        const a = (deg * Math.PI) / 180;
+        const rr = w / 2 - 8;
+        return (
+          <circle
+            key={deg}
+            cx={(cx - rr * Math.cos(a)).toFixed(1)}
+            cy={(springY - rr * Math.sin(a)).toFixed(1)}
+            r="1.1"
+            strokeWidth="0.5"
+          />
+        );
+      })}
+      <circle cx={cx} cy={springY - w / 2 + 4} r="2.6" strokeWidth="0.6" />
+      <path d={`M${cx} 246V${springY + 4}`} strokeWidth="0.7" />
+      <path d={`M${cx - w / 4} 246v-16h${w / 2}v16`} strokeWidth="0.6" />
+      {range(cx - w / 2 + 6, cx + w / 2 - 6, 5).map((x) => (
+        <path key={x} strokeWidth="0.45" d={`M${x} 246v-${(246 - springY - 6).toFixed(0)}`} opacity="0.5" />
+      ))}
+    </g>
+  );
+}
+
+function BasilicaLoggia({ cx, w }: { cx: number; w: number }) {
+  return (
+    <g>
+      <path d={archPath(cx, w, 134, 150)} />
+      <path d={archPath(cx, w, 134, 150, 4)} strokeWidth="0.6" />
+      <path d={`M${cx - w / 2 - 3} 150h${w + 6}`} strokeWidth="0.8" />
+      <path d={`M${cx - w / 4} 150v-13M${cx + w / 4} 150v-13`} strokeWidth="0.6" />
+      <path d={`M${cx - w / 4 - 1.6} 136h3.2M${cx + w / 4 - 1.6} 136h3.2`} strokeWidth="0.6" />
+      <path d={`M${cx} 130v-8m-3 3h6`} strokeWidth="0.6" />
+    </g>
+  );
+}
+
+function BasilicaHorse({ x, flip }: { x: number; flip: number }) {
+  return (
+    <g transform={`translate(${x} 0) scale(${flip} 1)`} strokeWidth="0.7">
+      <path d="M-6 -7c1.6 -2.6 6.4 -2.6 8 0c-1.6 2 -6.4 2 -8 0z" />
+      <path d="M-5 -7v7M-2.6 -7v7M1 -7v7M4 -7v7" />
+      <path d="M2 -8.4c2.4 -0.6 3.4 -2.6 3.2 -4.6c1 -0.4 2 0.4 2 1.6c0 1.8 -1.4 3 -3 3.4" />
+      <path d="M-5.6 -8.6c-1.6 -1 -2.6 -0.4 -2.8 1" />
     </g>
   );
 }
 
 function CastleWatermark() {
-  const roseSpokes = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
-  const hatch = Array.from({ length: 7 }, (_, i) => 122 + i * 16);
   return (
     <svg viewBox="0 0 420 260" className="castle-watermark" aria-hidden="true">
       <g
@@ -62,57 +194,55 @@ function CastleWatermark() {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M28 246h364M40 252h340" />
+        <path d="M20 246h380M32 252h356" />
 
-        <path d="M120 246V98h180v148" />
-        <path d="M120 112h180M120 224h180" />
-        <path d="M112 98l98-48 98 48M126 98l84-41 84 41" />
-        <path d="M210 46V24m-8 8h16" />
-        <circle cx="210" cy="21" r="2.4" />
-
-        <circle cx="210" cy="140" r="26" />
-        <circle cx="210" cy="140" r="23" />
-        <circle cx="210" cy="140" r="18" />
-        <circle cx="210" cy="140" r="7" />
-        {roseSpokes.map((a, i) => (
-          <path
-            key={i}
-            d={`M${(210 + 7 * Math.cos(a)).toFixed(1)} ${(140 + 7 * Math.sin(a)).toFixed(1)}L${(
-              210 +
-              18 * Math.cos(a)
-            ).toFixed(1)} ${(140 + 18 * Math.sin(a)).toFixed(1)}`}
-          />
+        {BAYS.map((b) => (
+          <BasilicaPortal key={b.cx} cx={b.cx} w={b.lo} />
         ))}
-        <circle cx="210" cy="78" r="6" />
-        <path d="M210 68v20M200 78h20" />
+        {BAYS.map((b) => (
+          <BasilicaLoggia key={b.cx} cx={b.cx} w={b.up} />
+        ))}
 
-        <path d="M176 246v-56a34 34 0 0 1 68 0v56" />
-        <path d="M184 246v-50a26 26 0 0 1 52 0v50" />
-        <path d="M192 246v-44a18 18 0 0 1 36 0v44" />
-        <path d="M210 246v-62" />
-        <path d="M196 212h11v22h-11zM213 212h11v22h-11z" />
-        <circle cx="206" cy="228" r="1.3" />
-        <circle cx="214" cy="228" r="1.3" />
-        <path d="M174 242h72M168 248h84" />
+        <path d="M40 176h340M40 170h340" strokeWidth="0.7" />
+        {range(44, 372, 12).map((x) => (
+          <path key={x} strokeWidth="0.5" d={`M${x} 176l5 -6`} />
+        ))}
 
-        <path d="M140 214v-46a11 11 0 0 1 22 0v46zM151 214V162M136 218h30" />
-        <path d="M258 214v-46a11 11 0 0 1 22 0v46zM269 214V162M254 218h30" />
-        <path d="M134 246V116m-4 -4h8M286 246V116m-4 -4h8" />
+        <path d="M36 150h348M36 158h348" strokeWidth="0.9" />
+        {range(42, 380, 11).map((x) => (
+          <path key={x} strokeWidth="0.5" d={`M${x} 158v-8`} />
+        ))}
+        {[60, 120, 180, 240, 300, 360].map((x) => (
+          <g key={x} strokeWidth="0.6">
+            <path d={`M${x} 150v-12M${x - 3} 142l6 -3M${x - 2} 150h4`} />
+            <circle cx={x} cy="134" r="2" />
+          </g>
+        ))}
 
-        <g transform="translate(76 126)">
-          <CastleTower />
-        </g>
-        <g transform="translate(300 126)">
-          <CastleTower />
-        </g>
+        <path d="M34 116h352M34 110h352" />
+        {range(38, 382, 12).map((x) => (
+          <path key={x} strokeWidth="0.5" d={`M${x} 116v-4`} />
+        ))}
 
-        <path d="M40 246v-14M52 246v-14M64 246v-14M356 246v-14M368 246v-14M380 246v-14" />
-        <path d="M36 232h32M352 232h32" />
+        {DOMES.map((d) => (
+          <BasilicaDome key={d.cx} {...d} />
+        ))}
 
-        <g strokeWidth="0.8" opacity="0.75">
-          {hatch.map((y, i) => (
-            <path key={i} d={`M${296 - i * 2} ${y + 12}l8 -8`} />
+        {PINNACLES.map((p) => (
+          <g key={p.x} strokeWidth="0.7">
+            <path d={`M${p.x - 4} 110l4 ${(p.top - 110).toFixed(0)}l4 ${(-p.top + 110).toFixed(0)}`} />
+            <circle cx={p.x} cy={p.top - 3} r="1.8" />
+            <path d={`M${p.x - 6} 110h12`} />
+          </g>
+        ))}
+
+        <g transform="translate(210 108) scale(1.2)">
+          <path d="M-27 0h54M-25 3h50" strokeWidth="0.7" />
+          {[-19, -7, 5, 17].map((o, i) => (
+            <BasilicaHorse key={o} x={o} flip={i % 2 ? -1 : 1} />
           ))}
+          <path d="M-4 -9a4 4 0 0 1 8 0v5h-8z" strokeWidth="0.7" />
+          <path d="M0 -13v-4m-3 2h6" strokeWidth="0.6" />
         </g>
       </g>
     </svg>
