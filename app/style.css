@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=The+Nautigal:wght@400;700&family=Viaoda+Libre&display=swap');
 
 :root {
-  --cream: #ece4d8;
+  --cream: #f3e6d6;
   --burgundy: #511419;
   --velvet: #7a2e2e;
   --gold: #f0d497;
@@ -309,6 +309,186 @@ button {
 /* =========================================================
    Section 1: Hero / Save the Date
    ========================================================= */
+/* =========================================================
+   Section 1: Luxury Champagne & Burgundy Arched Invitation
+   ========================================================= */
+.luxury-invite-section {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  min-height: 760px;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background-color: var(--cream);
+}
+
+.luxury-invite-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.luxury-invite-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 16% 20% 19%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 7px;
+}
+
+.invite-quote {
+  margin: 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #5b433b;
+}
+
+.gold-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 68%;
+  max-width: 190px;
+  margin: 3px 0;
+  color: #b78d4a;
+}
+
+.gold-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(183, 141, 74, 0.72), transparent);
+}
+
+.gold-ornament {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.invite-kicker {
+  margin: 2px 0 4px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  color: #4f3932;
+}
+
+.invite-name {
+  margin: 0;
+  font-family: 'The Nautigal', 'Cormorant Garamond', cursive;
+  font-size: clamp(47px, 11vw, 61px);
+  font-weight: 700;
+  line-height: 0.96;
+  color: #6b1822;
+}
+
+.invite-amp-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 58%;
+  max-width: 165px;
+  margin: 1px 0;
+}
+
+.invite-amp {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 23px;
+  font-weight: 600;
+  color: #6b1822;
+  line-height: 1;
+}
+
+.invite-date {
+  margin-top: 6px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #3d2a24;
+}
+
+.invite-time {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #5b433b;
+}
+
+.invite-lunar {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #765c5e;
+  margin-bottom: 2px;
+}
+
+.invite-venue-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #6b1822;
+}
+
+.invite-venue-addr {
+  margin: 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #5b433b;
+}
+
+.invite-closing {
+  margin: 2px 0 0;
+  max-width: 270px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.48;
+  color: #5b433b;
+}
+
+@media (max-width: 420px) {
+  .luxury-invite-section {
+    min-height: 640px;
+  }
+  .luxury-invite-inner {
+    padding: 17% 20% 20%;
+    gap: 5px;
+  }
+  .invite-name {
+    font-size: 45px;
+  }
+  .invite-kicker {
+    font-size: 12px;
+  }
+  .invite-date {
+    font-size: 13.5px;
+  }
+}
+
 .hero-section {
   position: relative;
   padding: 64px 20px 36px;
@@ -890,46 +1070,91 @@ button {
 /* =========================================================
    Section 4: Countdown, Calendar & Dropdown
    ========================================================= */
+.calendar-template-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  padding: 136px 22px 64px;
+  text-align: center;
+  color: var(--ink);
+  background-color: #f3e6d6;
+  box-shadow: 0 16px 40px rgba(81, 20, 25, 0.14);
+}
+
+.calendar-template-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.calendar-template-content {
+  position: relative;
+  z-index: 2;
+}
+
+.calendar-template-card .formal-kicker {
+  color: #8e6532;
+}
+
 .card-heading {
-  margin: 8px 0 22px;
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 8px 26px;
+  border-radius: 16px;
+  background: rgba(255, 251, 246, 0.36);
+  backdrop-filter: blur(2.5px);
+  border: 1px solid rgba(183, 141, 74, 0.22);
   font-family: 'Cormorant Garamond', serif;
-  font-size: 34px;
-  font-weight: 500;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #6b1822;
 }
 
 .countdown-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-bottom: 24px;
+  gap: 8px;
+  max-width: 300px;
+  margin: 0 auto 18px;
 }
 
 .countdown-cell {
-  background: rgba(236, 228, 216, 0.09);
-  border-radius: 16px;
-  padding: 12px 6px;
+  background: rgba(255, 251, 246, 0.78);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(183, 141, 74, 0.28);
+  border-radius: 12px;
+  padding: 8px 4px;
 }
 
 .countdown-cell strong {
   display: block;
   font-family: 'Cormorant Garamond', serif;
-  font-size: 32px;
+  font-size: 24px;
+  font-weight: 600;
   line-height: 1;
-  color: var(--gold);
+  color: #6b1822;
   font-variant-numeric: tabular-nums;
 }
 
 .countdown-cell span {
   display: block;
-  margin-top: 4px;
-  font-size: 10px;
+  margin-top: 3px;
+  font-size: 9px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  opacity: 0.82;
+  color: #5b433b;
 }
 
 .calendar-glass {
-  background: rgba(236, 228, 216, 0.09);
+  background: rgba(255, 251, 246, 0.78);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(183, 141, 74, 0.28);
   border-radius: 26px;
   padding: 20px 16px;
 }
@@ -937,9 +1162,10 @@ button {
 .calendar-month-title {
   font-family: 'Cormorant Garamond', serif;
   font-size: 20px;
+  font-weight: 600;
   letter-spacing: 0.08em;
   margin-bottom: 14px;
-  color: var(--gold);
+  color: #6b1822;
 }
 
 .calendar-weekdays,
@@ -948,11 +1174,13 @@ button {
   grid-template-columns: repeat(7, 1fr);
   gap: 6px 2px;
   align-items: center;
+  color: #4f3932;
 }
 
 .calendar-weekdays {
   font-size: 11px;
-  opacity: 0.72;
+  font-weight: 600;
+  color: #765c5e;
   margin-bottom: 8px;
 }
 
@@ -969,18 +1197,22 @@ button {
   z-index: 2;
   font-style: normal;
   font-weight: 700;
-  color: #ffffff;
+  color: #8f1622;
 }
 
-.heart-date {
+.cal-calligraphy-ring {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 40px;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  pointer-events: none;
   z-index: 1;
 }
 
 .calendar-actions {
-  margin-top: 22px;
+  margin-top: 20px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -992,29 +1224,35 @@ button {
 }
 
 .pill-btn {
-  border-radius: 999px;
-  padding: 11px 20px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 158px;
+  height: 40px;
+  border-radius: 14px;
+  padding: 0 20px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
   cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
 .pill-btn:hover {
   transform: translateY(-1px);
+  background: rgba(255, 251, 246, 0.62);
+  border-color: rgba(107, 24, 34, 0.45);
 }
 
-.cream-pill {
-  border: 0;
-  background: var(--cream);
-  color: var(--burgundy);
-  font-weight: 600;
-}
-
+.cream-pill,
 .outline-cream-pill {
-  border: 1px solid rgba(236, 228, 216, 0.55);
-  background: transparent;
-  color: var(--cream);
+  border: 1px solid rgba(183, 141, 74, 0.32);
+  background: rgba(255, 251, 246, 0.36);
+  backdrop-filter: blur(2.5px);
+  color: #6b1822;
 }
 
 .calendar-dropdown {
@@ -1201,60 +1439,81 @@ button {
 }
 
 /* =========================================================
-   Section 7: Mừng Cưới + Wobbling Crayon Heart
+   Section 7: Mừng Cưới (1:1 Luxury Stationery Card Trigger)
    ========================================================= */
 .gift-section {
-  text-align: center;
-  padding-top: 26px;
-  padding-bottom: 34px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.gift-template-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 0;
+  padding: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background-color: #f3e6d6;
+  box-shadow: 0 16px 40px rgba(81, 20, 25, 0.14);
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gift-template-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 46px rgba(81, 20, 25, 0.2);
+}
+
+.gift-template-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  transition: transform 0.6s ease;
+}
+
+.gift-template-card:hover .gift-template-bg {
+  transform: scale(1.03);
+}
+
+.gift-template-header {
+  position: relative;
+  z-index: 2;
+  padding: 26px 20px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
 .gift-title {
-  margin: 0 0 12px;
+  margin: 0;
   font-family: 'Cormorant Garamond', serif;
   font-size: 32px;
-  letter-spacing: 0.1em;
-  color: var(--burgundy);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #6b1822;
 }
 
-.gift-heart-btn {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-}
-
-.crayon-heart-svg {
-  width: 210px;
-  height: 210px;
-  display: block;
-  margin: auto;
-}
-
-.animation-wobble {
-  animation: animation-wobble 4s ease-in-out infinite;
-}
-
-@keyframes animation-wobble {
-  0%,
-  100% {
-    transform: scale(0.92) rotate(-3deg);
-  }
-  25% {
-    transform: scale(1.08) rotate(3deg);
-  }
-  50% {
-    transform: scale(0.94) rotate(-2deg);
-  }
-  75% {
-    transform: scale(1.06) rotate(3deg);
-  }
-}
-
-.gift-hint {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--muted);
+.gift-tap-pill {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 251, 246, 0.56);
+  backdrop-filter: blur(3px);
+  border: 1px solid rgba(183, 141, 74, 0.32);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #5b433b;
 }
 
 /* =========================================================
@@ -1370,81 +1629,8 @@ button {
 }
 
 /* =========================================================
-   Wishes Bottom-Sheet Popup inside Card
+   Inline Wish Form (Sổ lưu bút)
    ========================================================= */
-.sheet-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 45;
-  background: rgba(24, 8, 10, 0.45);
-  display: flex;
-  align-items: flex-end;
-}
-
-.blessing-sheet-shell {
-  position: relative;
-  width: 100%;
-  max-height: 78%;
-  display: flex;
-  flex-direction: column;
-  animation: sheetSlideUp 0.28s ease-out both;
-}
-
-.blessing-box-popup {
-  position: relative;
-  width: 100%;
-  max-height: 100%;
-  background: #ffffff;
-  border-radius: 22px 22px 0 0;
-  padding: 28px 18px 20px;
-  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.22);
-  overflow-y: auto;
-}
-
-@keyframes sheetSlideUp {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-.bless-logo {
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ff6b81, var(--rose));
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  z-index: 2;
-  box-shadow: 0 6px 16px rgba(229, 65, 83, 0.4);
-}
-
-.sheet-close {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  border: 0;
-  background: transparent;
-  font-size: 22px;
-  cursor: pointer;
-  color: var(--muted);
-}
-
-.blessing-box-popup h3 {
-  margin: 0 0 12px;
-  text-align: center;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 24px;
-  color: var(--burgundy);
-}
-
 .wish-form {
   display: flex;
   flex-direction: column;
@@ -1485,117 +1671,6 @@ button {
   color: #ffffff;
   font-weight: 600;
   cursor: pointer;
-}
-
-.wish-list {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.wish-list-item {
-  background: #faf6f3;
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 12.5px;
-}
-
-.wish-list-item strong {
-  color: var(--burgundy);
-}
-
-.wish-list-item p {
-  margin: 2px 0 0;
-  color: var(--muted);
-}
-
-/* =========================================================
-   Right-Side Floating Action Rail & Desktop Scroll Buttons
-   ========================================================= */
-.action-rail {
-  position: absolute;
-  left: calc(100% + 14px);
-  bottom: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-@media (max-width: 639px) {
-  .action-rail {
-    display: none;
-  }
-}
-
-.rail-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--burgundy);
-  color: var(--gold);
-  border: 2px solid #ffffff;
-  box-shadow: 0 4px 14px rgba(81, 20, 25, 0.25);
-  display: grid;
-  place-items: center;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.rail-btn {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  cursor: pointer;
-}
-
-.rail-circle {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 1px solid rgba(81, 20, 25, 0.12);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.rail-btn:hover .rail-circle {
-  transform: scale(1.08);
-}
-
-.rail-btn.is-liked .rail-circle {
-  background: #ffe9ec;
-  color: var(--rose);
-  animation: heartPop 0.35s ease;
-}
-
-@keyframes heartPop {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.26);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.rail-label {
-  font-size: 10px;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.85);
-  padding: 1px 6px;
-  border-radius: 999px;
 }
 
 /* =========================================================
@@ -1768,15 +1843,6 @@ button {
   color: #ffffff;
   font-weight: 600;
   cursor: pointer;
-}
-
-.phone-qr-wrap {
-  width: 164px;
-  height: 164px;
-  margin: 0 auto 14px;
-  padding: 10px;
-  border: 1px solid #eee;
-  border-radius: 16px;
 }
 
 .toast {

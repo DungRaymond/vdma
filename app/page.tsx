@@ -1,6 +1,5 @@
 'use client';
 
-import QRCode from 'qrcode';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AmbientMusicPlayer } from './components/AmbientMusic';
 import { DoorOpening } from './components/DoorOpening';
@@ -35,7 +34,6 @@ const WISH_SUGGESTIONS = [
 
 const STORAGE_KEYS = {
   wishes: 'vdma-wedding-wishes-v1',
-  liked: 'vdma-wedding-liked-v1',
   rsvp: 'vdma-wedding-rsvp-v1',
 };
 
@@ -131,6 +129,24 @@ function CastleTower({ t }: { t: Tower }) {
         <path className="wm-fine" d={`M${cx} ${f1(apex - 11)}l11 3.2l-11 3.2z`} />
       )}
     </g>
+  );
+}
+
+function GoldDivider() {
+  return (
+    <div className="gold-divider" aria-hidden="true">
+      <span className="gold-line" />
+      <svg viewBox="0 0 24 24" width="14" height="14" className="gold-ornament">
+        <path
+          d="M12 2l2.4 6.2L20.5 12l-6.1 3.8L12 22l-2.4-6.2L3.5 12l6.1-3.8z"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+        <circle cx="12" cy="12" r="2" fill="currentColor" />
+      </svg>
+      <span className="gold-line" />
+    </div>
   );
 }
 
@@ -391,32 +407,6 @@ function FloralBranch({ className = '' }: { className?: string }) {
   );
 }
 
-function CrayonHeart() {
-  return (
-    <svg viewBox="0 0 240 240" className="crayon-heart-svg" aria-hidden="true">
-      <defs>
-        <filter id="crayon-rough" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" />
-        </filter>
-      </defs>
-      <g filter="url(#crayon-rough)">
-        <path
-          d="M120 206C62 164 26 125 26 80c0-29 22-50 49-50 20 0 36 11 45 27 9-16 25-27 45-27 27 0 49 21 49 50 0 45-36 84-94 126z"
-          fill="#c42b31"
-        />
-        <path
-          d="M44 74l36-22M38 98l68-40M44 122l112-64M58 144l126-72M78 164l112-62M98 184l74-42"
-          stroke="#e4575d"
-          strokeWidth="6"
-          strokeLinecap="round"
-          opacity="0.45"
-        />
-      </g>
-    </svg>
-  );
-}
-
 export default function Home() {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const dropdownWrapRef = useRef<HTMLDivElement | null>(null);
@@ -426,22 +416,16 @@ export default function Home() {
   const [countdown, setCountdown] = useState([0, 0, 0, 0]);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [autoScrolling, setAutoScrolling] = useState(false);
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(12);
 
   const [wishes, setWishes] = useState<WishItem[]>(INITIAL_WISHES);
   const [wishName, setWishName] = useState('');
   const [wishMsg, setWishMsg] = useState('');
 
-  const [wishesOpen, setWishesOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(false);
   const [rsvpSavedName, setRsvpSavedName] = useState<string | null>(null);
-  const [phoneQrOpen, setPhoneQrOpen] = useState(false);
   const [calendarMenuOpen, setCalendarMenuOpen] = useState(false);
   const [toast, setToast] = useState('');
-  const [shareUrl, setShareUrl] = useState('https://vietdung-minhanh.wedding');
-  const [phoneQrUrl, setPhoneQrUrl] = useState('');
 
   const toastTimerRef = useRef<number | null>(null);
 
@@ -454,18 +438,11 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    setShareUrl(window.location.href);
-
     try {
       const savedWishes = localStorage.getItem(STORAGE_KEYS.wishes);
       if (savedWishes) {
         const parsed = JSON.parse(savedWishes) as WishItem[];
         if (Array.isArray(parsed) && parsed.length > 0) setWishes(parsed);
-      }
-      const savedLiked = localStorage.getItem(STORAGE_KEYS.liked);
-      if (savedLiked === 'true') {
-        setLiked(true);
-        setLikeCount(13);
       }
       const savedRsvp = localStorage.getItem(STORAGE_KEYS.rsvp);
       if (savedRsvp) setRsvpSavedName(savedRsvp);
@@ -483,33 +460,12 @@ export default function Home() {
     };
   }, []);
 
-  // Generate real scannable QR code for the current invitation URL
-  useEffect(() => {
-    let active = true;
-    QRCode.toDataURL(shareUrl, {
-      width: 240,
-      margin: 2,
-      color: { dark: '#511419', light: '#ffffff' },
-    })
-      .then((url) => {
-        if (active) setPhoneQrUrl(url);
-      })
-      .catch(() => {
-        if (active) setPhoneQrUrl('');
-      });
-    return () => {
-      active = false;
-    };
-  }, [shareUrl]);
-
-  // Escape key closes open modals/sheets/dropdowns
+  // Escape key closes open modals/dropdowns
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       setGiftOpen(false);
       setRsvpOpen(false);
-      setPhoneQrOpen(false);
-      setWishesOpen(false);
       setCalendarMenuOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
@@ -591,38 +547,6 @@ export default function Home() {
     } else {
       const ok = await player.start();
       if (!ok) notify('Trình duyệt chưa hỗ trợ phát âm thanh.');
-    }
-  };
-
-  const toggleLike = () => {
-    setLiked((prev) => {
-      const next = !prev;
-      setLikeCount((c) => (next ? c + 1 : Math.max(0, c - 1)));
-      try {
-        localStorage.setItem(STORAGE_KEYS.liked, String(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  };
-
-  const handleShare = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: document.title,
-          text: 'Mời bạn đến chung vui cùng Việt Dũng & Minh Anh',
-          url: window.location.href,
-        });
-      } else {
-        await navigator.clipboard.writeText(window.location.href);
-        notify('Đã sao chép liên kết thiệp.');
-      }
-    } catch (error) {
-      if (error instanceof Error && error.name !== 'AbortError') {
-        notify('Không thể chia sẻ lúc này.');
-      }
     }
   };
 
@@ -754,90 +678,63 @@ export default function Home() {
 
           {/* Scrollable 500px-wide invitation canvas */}
           <div ref={scrollContainerRef} className="zen-scroll-container custom-scrollbar">
-            {/* SECTION 1: Hero / Save The Date */}
-            <section className="hero-section">
-              <CastleWatermark />
-
-              <Reveal
-                animation="fadeIn"
-                duration={1.6}
-                enabled={doorOpened}
-                scrollContainerRef={scrollContainerRef}
-              >
-                <div className="hero-eyebrow">TRÂN TRỌNG BÁO TIN LỄ THÀNH HÔN</div>
-                <h1 className="hero-title">SAVE THE DATE</h1>
-                <div className="hero-names">Việt Dũng &amp; Minh Anh</div>
-                <div className="hero-subdate">09 · 01 · 2027 · Hà Nội</div>
-              </Reveal>
+            {/* SECTION 1: Luxury Champagne & Burgundy Arched Invitation */}
+            <section className="luxury-invite-section">
+              <img
+                src="/invitation-frame.png"
+                alt=""
+                aria-hidden="true"
+                className="luxury-invite-bg"
+              />
 
               <Reveal
                 animation="fadeIn"
                 duration={1.5}
-                delay={0.2}
                 enabled={doorOpened}
                 scrollContainerRef={scrollContainerRef}
-                className="hero-envelope-stage"
+                className="luxury-invite-inner"
               >
-                {/* Layered burgundy velvet envelope */}
-                <div className="hero-envelope">
-                  <div className="hero-env-back" />
-                  <div className="hero-env-card">
-                    <span>Thiệp Mời</span>
-                    <small>Việt Dũng · Minh Anh</small>
-                  </div>
-                  <div className="hero-env-flap" />
-                  <div className="hero-env-seal" aria-hidden="true">♥</div>
+                <p className="invite-quote">
+                  Trăm năm tình viên mãn
+                  <br />
+                  Bạc đầu nghĩa phu thê
+                </p>
+
+                <GoldDivider />
+
+                <p className="invite-kicker">
+                  TRÂN TRỌNG KÍNH MỜI QUÝ KHÁCH
+                  <br />
+                  TỚI DỰ LỄ THÀNH HÔN CỦA
+                </p>
+
+                <h1 className="invite-name">Việt Dũng</h1>
+                <div className="invite-amp-row" aria-hidden="true">
+                  <span className="gold-line" />
+                  <span className="invite-amp">&amp;</span>
+                  <span className="gold-line" />
                 </div>
+                <div className="invite-name">Minh Anh</div>
 
-                {/* Tilted Polaroid card with continuous 3.1s float */}
-                <div className="hero-polaroid animation-float">
-                  <div className="polaroid-photo">
-                    <img src="/hero-couple.webp" alt="Việt Dũng và Minh Anh" />
-                  </div>
-                  <div className="polaroid-caption">09.01.2027</div>
-                </div>
+                <div className="invite-date">THỨ BẢY, 09 THÁNG 01 NĂM 2027</div>
+                <div className="invite-time">11:00 · Đón khách từ 10:30</div>
+                <div className="invite-lunar">(Tức ngày 02 tháng 12 năm Bính Ngọ)</div>
 
-                {/* Floral bouquet with continuous 4.7s bounce */}
-                <div className="hero-floral animation-bounce">
-                  <FloralBranch className="floral-svg-gold" />
-                </div>
-              </Reveal>
-            </section>
+                <GoldDivider />
 
-            {/* SECTION 2: Formal Burgundy Invitation Card */}
-            <section className="card-section-pad">
-              <Reveal animation="fadeIn" duration={1.6} scrollContainerRef={scrollContainerRef}>
-                <article className="burgundy-card formal-card">
-                  <CastleWatermark />
-                  <FloralBranch className="card-floral-right" />
+                <div className="invite-venue-name">KHÁCH SẠN CẦU AM</div>
+                <p className="invite-venue-addr">
+                  Số 9 Chu Văn An, phường Yết Kiêu,
+                  <br />
+                  quận Hà Đông, Hà Nội
+                </p>
 
-                  <p className="formal-kicker">TRÂN TRỌNG BÁO TIN LỄ THÀNH HÔN CỦA CHÚNG TÔI</p>
+                <GoldDivider />
 
-                  <div className="formal-couple">
-                    <span>Việt Dũng</span>
-                    <em>&amp;</em>
-                    <span>Minh Anh</span>
-                  </div>
-
-                  <div className="formal-venue">
-                    <strong>KHÁCH SẠN CẦU AM</strong>
-                    <p>Số 9 Chu Văn An, phường Yết Kiêu, quận Hà Đông, Hà Nội</p>
-                  </div>
-
-                  <div className="formal-time">
-                    <span>VÀO LÚC 11:00</span>
-                    <small>Đón khách từ 10:30</small>
-                  </div>
-
-                  <div className="formal-date-bar">
-                    <span>Thứ bảy</span>
-                    <strong>09</strong>
-                    <span>Tháng 01</span>
-                    <span>Năm 2027</span>
-                  </div>
-
-                  <p className="formal-lunar">(Tức ngày 02 tháng 12 năm Bính Ngọ)</p>
-                </article>
+                <p className="invite-closing">
+                  Sự hiện diện của Quý Khách là niềm vinh hạnh lớn của gia đình chúng tôi trong ngày
+                  trọng đại này.
+                </p>
               </Reveal>
             </section>
 
@@ -851,12 +748,16 @@ export default function Home() {
             {/* SECTION 4: Countdown, Calendar & Add to Calendar */}
             <section className="card-section-pad">
               <Reveal animation="fadeIn" duration={1.6} scrollContainerRef={scrollContainerRef}>
-                <article className="burgundy-card calendar-card">
-                  <CastleWatermark />
-                  <FloralBranch className="card-floral-left" />
+                <article className="calendar-template-card">
+                  <img
+                    src="/calendar-template.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="calendar-template-bg"
+                  />
 
-                  <p className="formal-kicker">ĐẾM NGƯỢC ĐẾN NGÀY VUI</p>
-                  <h2 className="card-heading">Save Our Date</h2>
+                  <div className="calendar-template-content">
+                    <h2 className="card-heading">Save Our Date</h2>
 
                   <div className="countdown-grid" aria-label="Đếm ngược">
                     {[
@@ -885,12 +786,27 @@ export default function Home() {
                           <span key={`empty-${idx}`} className="cal-empty" />
                         ) : day === 9 ? (
                           <span key={day} className="cal-day cal-wedding-day">
-                            <svg viewBox="0 0 40 40" className="heart-date" aria-hidden="true">
+                            <svg
+                              viewBox="0 0 56 48"
+                              className="cal-calligraphy-ring"
+                              aria-hidden="true"
+                            >
                               <path
-                                d="M20 34C10 27 4 21 4 14c0-5 4-9 9-9 3.2 0 5.6 1.6 7 4 1.4-2.4 3.8-4 7-4 5 0 9 4 9 9 0 7-6 13-16 20z"
+                                d="M32 7c-13-1-23 7-24 17-1 10 8 18 20 18 13 0 22-8 22-18 0-9-9-16-22-15-6 .5-11 2.8-14 6"
                                 fill="none"
-                                stroke="#e54153"
-                                strokeWidth="2.4"
+                                stroke="#b81d2c"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                opacity="0.9"
+                              />
+                              <path
+                                d="M16 11c7-4 17-4 24 0 5 3 8 8 8 13"
+                                fill="none"
+                                stroke="#b81d2c"
+                                strokeWidth="1.15"
+                                strokeLinecap="round"
+                                opacity="0.45"
                               />
                             </svg>
                             <em>09</em>
@@ -940,6 +856,7 @@ export default function Home() {
                     >
                       Xác nhận tham dự
                     </button>
+                  </div>
                   </div>
                 </article>
               </Reveal>
@@ -1005,19 +922,24 @@ export default function Home() {
 
             {/* SECTION 7: Mừng Cưới / Wedding Gift */}
             <section className="card-section-pad gift-section">
-              <Reveal animation="fadeIn" duration={1.6} scrollContainerRef={scrollContainerRef}>
-                <h2 className="gift-title">MỪNG CƯỚI</h2>
-              </Reveal>
               <Reveal animation="fadeIn" duration={1.5} scrollContainerRef={scrollContainerRef}>
                 <button
                   type="button"
-                  className="gift-heart-btn animation-wobble"
+                  className="gift-template-card"
                   onClick={() => setGiftOpen(true)}
                   aria-label="Mở hộp quà mừng cưới"
                 >
-                  <CrayonHeart />
+                  <img
+                    src="/gift-template.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="gift-template-bg"
+                  />
+                  <div className="gift-template-header">
+                    <h2 className="gift-title">MỪNG CƯỚI</h2>
+                    <span className="gift-tap-pill">Chạm vào thiệp để gửi quà mừng</span>
+                  </div>
                 </button>
-                <p className="gift-hint">Chạm vào trái tim để gửi lời chúc &amp; mừng cưới</p>
               </Reveal>
             </section>
 
@@ -1101,130 +1023,7 @@ export default function Home() {
             </footer>
           </div>
 
-          {/* Wishes Bottom-Sheet Popup inside card frame */}
-          {wishesOpen && (
-            <div
-              className="sheet-backdrop"
-              onMouseDown={(e) => {
-                if (e.target === e.currentTarget) setWishesOpen(false);
-              }}
-            >
-              <div className="blessing-sheet-shell">
-                <div className="bless-logo" aria-hidden="true">♥</div>
-                <section className="blessing-box-popup" role="dialog" aria-label="Gửi lời chúc">
-                  <button
-                    type="button"
-                    className="sheet-close"
-                    onClick={() => setWishesOpen(false)}
-                    aria-label="Đóng hộp lời chúc"
-                  >
-                    ×
-                  </button>
-                  <h3>Lời chúc yêu thương</h3>
-                <form onSubmit={handleWishSubmit} className="wish-form">
-                  <input
-                    type="text"
-                    placeholder="Tên của bạn"
-                    value={wishName}
-                    onChange={(e) => setWishName(e.target.value)}
-                    required
-                    maxLength={60}
-                  />
-                  <textarea
-                    rows={2}
-                    placeholder="Nhập lời chúc gửi tới Việt Dũng & Minh Anh..."
-                    value={wishMsg}
-                    onChange={(e) => setWishMsg(e.target.value)}
-                    required
-                    maxLength={200}
-                  />
-                  <div className="wish-suggestions">
-                    {WISH_SUGGESTIONS.map((s, idx) => (
-                      <button key={idx} type="button" onClick={() => setWishMsg(s)}>
-                        Gợi ý {idx + 1}
-                      </button>
-                    ))}
-                  </div>
-                  <button type="submit" className="wish-submit-btn">
-                    Gửi lời chúc
-                  </button>
-                </form>
-
-                <div className="wish-list">
-                  {wishes.map((w) => (
-                    <div key={w.id} className="wish-list-item">
-                      <strong>{w.name}</strong>
-                      <p>{w.message}</p>
-                    </div>
-                  ))}
-                </div>
-                </section>
-              </div>
-            </div>
-          )}
         </main>
-
-        {/* Right-Side Floating Action Rail */}
-        <aside className="action-rail" aria-label="Tương tác thiệp cưới">
-          <div className="rail-avatar" title="Việt Dũng & Minh Anh">
-            VĐ·MA
-          </div>
-
-          <button
-            type="button"
-            className={`rail-btn ${liked ? 'is-liked' : ''}`}
-            onClick={toggleLike}
-            aria-label="Thích thiệp cưới"
-          >
-            <span className="rail-circle">♥</span>
-            <span className="rail-label">{likeCount}</span>
-          </button>
-
-          <button
-            type="button"
-            className="rail-btn"
-            onClick={() => setWishesOpen((o) => !o)}
-            aria-label="Lời chúc"
-          >
-            <span className="rail-circle">💬</span>
-            <span className="rail-label">{wishes.length}</span>
-          </button>
-
-          <button
-            type="button"
-            className="rail-btn"
-            onClick={() => setGiftOpen(true)}
-            aria-label="Quà mừng"
-          >
-            <span className="rail-circle">🎁</span>
-            <span className="rail-label">Quà mừng</span>
-          </button>
-
-          <button
-            type="button"
-            className="rail-btn"
-            onClick={() => setRsvpOpen(true)}
-            aria-label="Xác nhận tham dự"
-          >
-            <span className="rail-circle">✓</span>
-            <span className="rail-label">Xác nhận</span>
-          </button>
-
-          <button type="button" className="rail-btn" onClick={handleShare} aria-label="Chia sẻ">
-            <span className="rail-circle">↗</span>
-            <span className="rail-label">Chia sẻ</span>
-          </button>
-
-          <button
-            type="button"
-            className="rail-btn"
-            onClick={() => setPhoneQrOpen(true)}
-            aria-label="Xem trên điện thoại"
-          >
-            <span className="rail-circle">📱</span>
-            <span className="rail-label">Điện thoại</span>
-          </button>
-        </aside>
       </div>
 
       {/* Gift QR Modal */}
@@ -1341,36 +1140,6 @@ export default function Home() {
                 Gửi xác nhận
               </button>
             </form>
-          </section>
-        </div>
-      )}
-
-      {/* Phone QR Modal */}
-      {phoneQrOpen && (
-        <div
-          className="modal-backdrop"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setPhoneQrOpen(false);
-          }}
-        >
-          <section className="zen-modal phone-modal" role="dialog" aria-modal="true" aria-labelledby="phone-qr-title">
-            <button type="button" className="modal-close" onClick={() => setPhoneQrOpen(false)} aria-label="Đóng">
-              ×
-            </button>
-            <h2 id="phone-qr-title">Xem trên điện thoại</h2>
-            <p className="modal-sub">Quét mã QR để mở thiệp cưới trên thiết bị di động</p>
-            <div className="phone-qr-wrap">
-              {phoneQrUrl && (
-                <img src={phoneQrUrl} alt="Mã QR mở thiệp cưới trên điện thoại" className="qr-svg" />
-              )}
-            </div>
-            <button
-              type="button"
-              className="rsvp-submit-btn"
-              onClick={() => copyText(shareUrl, 'liên kết thiệp')}
-            >
-              Sao chép link thiệp
-            </button>
           </section>
         </div>
       )}

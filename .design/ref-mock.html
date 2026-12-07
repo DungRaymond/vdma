@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=430,initial-scale=1">
+<title>mock — arch frame + satin ribbon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=The+Nautigal&family=Be+Vietnam+Pro:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7ece2; --paper-2:#f1e0d3; --wine:#51141a; --wine-deep:#3a0d13;
+    --gold:#b08a4e; --gold-lite:#d9bd86; --ink:#4b3a32;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:#e6d7c8;font-family:"Cormorant Garamond",serif;color:var(--ink)}
+  .stage{position:relative;width:430px;min-height:932px;margin:0 auto;overflow:hidden;
+    background:
+      radial-gradient(120% 70% at 50% 0%,#fff6ee 0%,rgba(255,246,238,0) 60%),
+      radial-gradient(90% 55% at 12% 88%,#f9efe6 0%,rgba(249,239,230,0) 55%),
+      linear-gradient(168deg,var(--paper) 0%,var(--paper-2) 52%,#ead8c8 100%);
+  }
+  .stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(112deg,rgba(255,255,255,.35) 0 1px,rgba(160,120,90,.05) 1px 3px)}
+  svg.art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .frame{position:absolute;left:26px;right:26px;top:104px;bottom:150px;
+    border-radius:200px 200px 10px 10px;border:1px solid rgba(176,138,78,.62);
+    background:linear-gradient(178deg,rgba(255,249,242,.82) 0%,rgba(250,238,227,.66) 60%,rgba(244,228,212,.6) 100%);
+    box-shadow:0 10px 26px rgba(126,86,54,.14),inset 0 0 0 6px rgba(255,250,244,.5),inset 0 0 0 7px rgba(176,138,78,.34)}
+  .frame::before{content:"";position:absolute;left:14px;right:14px;top:14px;bottom:14px;
+    border-radius:186px 186px 6px 6px;border:1px solid rgba(176,138,78,.3)}
+  .copy{position:absolute;left:52px;right:52px;top:150px;text-align:center}
+  .verse{font-size:15px;font-style:italic;line-height:1.5;color:#6b5346}
+  .eyebrow{font-family:"Be Vietnam Pro",sans-serif;font-size:9.5px;font-weight:500;
+    letter-spacing:.26em;text-transform:uppercase;color:#8a6b4d;line-height:2}
+  .names{font-family:"The Nautigal",cursive;font-size:60px;line-height:.96;color:var(--wine);margin-top:6px}
+  .amp{font-family:"The Nautigal",cursive;font-size:34px;color:var(--gold);display:block;margin:2px 0}
+  .rule{display:flex;align-items:center;justify-content:center;gap:9px;margin:16px auto}
+  .rule i{height:1px;flex:1;max-width:96px;background:linear-gradient(90deg,transparent,rgba(176,138,78,.75),transparent)}
+  .rule b{color:var(--gold);font-size:12px;font-weight:400}
+  .date{font-size:16px;letter-spacing:.16em;text-transform:uppercase;color:#5d4538}
+  .venue{font-size:17px;letter-spacing:.13em;text-transform:uppercase;color:var(--wine);font-weight:600}
+  .addr{font-size:14.5px;line-height:1.6;color:#6b5346}
+  .note{font-size:14px;font-style:italic;line-height:1.65;color:#7a6153}
+  .sealwrap{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);text-align:center}
+  .seal{width:74px;height:74px;border-radius:50%;margin:0 auto;position:relative;
+    background:radial-gradient(60% 60% at 34% 28%,#a03a4c 0%,#6d1b27 46%,#41101a 100%);
+    box-shadow:0 6px 14px rgba(58,13,19,.34),inset 0 -3px 7px rgba(30,6,10,.6),inset 0 3px 6px rgba(214,140,156,.4)}
+  .seal::before{content:"";position:absolute;inset:-4px;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,#7d2231 0 4deg,#5a1420 4deg 8deg);
+    -webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%);z-index:-1}
+  .seal svg{position:absolute;inset:0;margin:auto;color:#e3c489}
+  .flap{position:absolute;left:0;right:0;bottom:0;height:118px;
+    background:linear-gradient(180deg,rgba(255,248,240,.86),rgba(240,222,206,.9));
+    clip-path:polygon(0 46%,50% 0,100% 46%,100% 100%,0 100%);
+    box-shadow:0 -6px 18px rgba(120,84,54,.14)}
+  .flap::after{content:"";position:absolute;left:0;right:0;top:0;height:100%;
+    clip-path:polygon(0 46%,50% 0,100% 46%,100% 47.6%,50% 1.8%,0 47.6%);background:rgba(176,138,78,.5)}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <svg class="art" id="art" viewBox="0 0 430 932" aria-hidden="true">
+    <defs>
+      <linearGradient id="wine" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3a0d13"/><stop offset=".2" stop-color="#722031"/>
+        <stop offset=".42" stop-color="#b35268"/><stop offset=".56" stop-color="#6d1c2c"/>
+        <stop offset=".8" stop-color="#43101a"/><stop offset="1" stop-color="#2b0810"/>
+      </linearGradient>
+      <linearGradient id="champ" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#b89b6e"/><stop offset=".22" stop-color="#e6d0ab"/>
+        <stop offset=".46" stop-color="#fff6e6"/><stop offset=".64" stop-color="#dcc197"/>
+        <stop offset="1" stop-color="#a8875c"/>
+      </linearGradient>
+      <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="7"/>
+      </filter>
+    </defs>
+    <g id="ribbons"></g>
+    <g id="ornament"></g>
+  </svg>
+
+  <div class="frame"></div>
+  <div class="copy">
+    <div class="verse">“Sự tạo hoá dựng nên cặp đôi.”</div>
+    <div class="rule"><i></i><b>✦</b><i></i></div>
+    <div class="eyebrow">Trân trọng báo tin<br>lễ thành hôn của chúng tôi</div>
+    <div class="names">Việt Dũng<span class="amp">&amp;</span>Minh Anh</div>
+    <div class="rule"><i></i><b>✦</b><i></i></div>
+    <div class="date">Chủ nhật · 09 · 01 · 2027<br>11:00</div>
+    <div class="rule"><i></i><b>✦</b><i></i></div>
+    <div class="venue">Khách sạn Cầu Am</div>
+    <div class="addr">Số 9 Chu Văn An, phường Yết Kiêu,<br>quận Hà Đông, Hà Nội</div>
+    <div class="rule"><i></i><b>✦</b><i></i></div>
+    <div class="note">Sự hiện diện của bạn là niềm vui của hai gia đình.</div>
+  </div>
+
+  <div class="flap"></div>
+  <div class="sealwrap">
+    <div class="seal">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path d="M17 29V9"/>
+        <path d="M17 15c-5-1-8-4-8-8 5 0 8 3 8 8zM17 15c5-1 8-4 8-8-5 0-8 3-8 8z"/>
+        <path d="M17 23c-4-1-6-3-6-6 4 0 6 2 6 6zM17 23c4-1 6-3 6-6-4 0-6 2-6 6z"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
+
+const PALETTE={
+  wine:[[0,'#280710'],[.14,'#5a1420'],[.32,'#8e2a3d'],[.44,'#bd5c73'],[.56,'#7d2231'],[.8,'#43101a'],[1,'#240609']],
+  champ:[[0,'#8a6a41'],[.14,'#c9a877'],[.32,'#eddcb9'],[.44,'#fff8ea'],[.58,'#e0c293'],[.8,'#b8955f'],[1,'#7d5f3a']]
+};
+const RIBBONS=[
+  {d:'M-72 22C64 30 158 76 170 164C180 244 96 292 6 266C-44 250 -78 214 -90 170',h:30,c:'wine'},
+  {d:'M472 118C356 166 300 250 346 338C384 414 464 420 502 384',h:26,c:'champ'},
+  {d:'M488 468C372 520 330 620 386 712C424 776 494 786 522 756',h:24,c:'champ'},
+  {d:'M-72 654C60 664 142 736 124 822C110 890 28 908 -32 880',h:26,c:'wine'},
+];
+
+/* satin band: offset a centreline, pinch the width along its length, and run the
+   gradient across the band (not across the bbox) or it reads as a tube. */
+function ribbonShape(r,segs=76){
+  const p=el('path',{d:r.d}), L=p.getTotalLength(), pts=[];
+  for(let i=0;i<=segs;i++){
+    const t=i/segs, len=L*t;
+    const a=p.getPointAtLength(Math.max(0,len-1.5)), b=p.getPointAtLength(Math.min(L,len+1.5)), q=p.getPointAtLength(len);
+    const ang=Math.atan2(b.y-a.y,b.x-a.x), nx=Math.cos(ang+Math.PI/2), ny=Math.sin(ang+Math.PI/2);
+    const hw=r.h*(0.72+0.28*Math.cos(t*Math.PI*3));
+    pts.push({ox:q.x+nx*hw,oy:q.y+ny*hw,ix:q.x-nx*hw,iy:q.y-ny*hw,hx:q.x+nx*hw*.44,hy:q.y+ny*hw*.44,nx,ny,px:q.x,py:q.y});
+  }
+  const outer='M'+pts.map(q=>q.ox.toFixed(1)+' '+q.oy.toFixed(1)).join('L');
+  const inner=pts.slice().reverse().map(q=>'L'+q.ix.toFixed(1)+' '+q.iy.toFixed(1)).join('')+'Z';
+  return {d:outer+inner, pts, mid:pts[segs>>1]};
+}
+const defs=document.querySelector('#art defs'), g=document.getElementById('ribbons');
+RIBBONS.forEach((r,idx)=>{
+  const s=ribbonShape(r), span=r.h*1.45, gid='rg'+idx;
+  const lg=el('linearGradient',{id:gid,gradientUnits:'userSpaceOnUse',
+    x1:(s.mid.px-s.mid.nx*span).toFixed(1), y1:(s.mid.py-s.mid.ny*span).toFixed(1),
+    x2:(s.mid.px+s.mid.nx*span).toFixed(1), y2:(s.mid.py+s.mid.ny*span).toFixed(1)});
+  PALETTE[r.c].forEach(([o,c])=>lg.appendChild(el('stop',{offset:o,'stop-color':c})));
+  defs.appendChild(lg);
+  g.appendChild(el('path',{d:s.d,fill:'rgba(122,78,54,.22)',filter:'url(#soft)',transform:'translate(6 11)'}));
+  g.appendChild(el('path',{d:s.d,fill:`url(#${gid})`,stroke:r.c==='wine'?'rgba(40,8,16,.5)':'rgba(140,104,62,.42)','stroke-width':.9,'stroke-linejoin':'round'}));
+  g.appendChild(el('path',{d:'M'+s.pts.map(q=>q.hx.toFixed(1)+' '+q.hy.toFixed(1)).join('L'),
+    fill:'none',stroke:'rgba(255,246,238,.34)','stroke-width':r.h*0.2,'stroke-linecap':'round'}));
+});
+
+/* gold sprigs + wine leaves in the two corners, like the reference */
+const orn=document.getElementById('ornament');
+function sprig(x,y,s,rot,leaf){
+  const g=el('g',{transform:`translate(${x} ${y}) rotate(${rot}) scale(${s})`,fill:'none','stroke-linecap':'round'});
+  g.appendChild(el('path',{d:'M0 0C18 -26 26 -58 24 -96',stroke:'rgba(176,138,78,.85)','stroke-width':1.1}));
+  g.appendChild(el('path',{d:'M0 0C-14 -22 -18 -50 -14 -84',stroke:'rgba(176,138,78,.6)','stroke-width':.9}));
+  for(let i=0;i<5;i++){
+    const t=i/4, py=-t*92, px=t*22;
+    g.appendChild(el('path',{d:`M${px} ${py}q${10-t*4} ${-4} ${13-t*5} ${5-t*3}`,stroke:'rgba(176,138,78,.7)','stroke-width':.8}));
+    g.appendChild(el('path',{d:`M${px-2} ${py}c8 -13 19 -14 23 -6c-7 8 -18 9 -23 6z`,fill:leaf,stroke:'none',opacity:.92}));
+    g.appendChild(el('circle',{cx:px+19,cy:py+7,r:1.2,fill:'rgba(217,189,134,.8)',stroke:'none'}));
+  }
+  for(let i=0;i<4;i++){
+    const t=(i+1)/5, py=-t*78, px=-t*13;
+    g.appendChild(el('path',{d:`M${px} ${py}c-9 -11 -20 -10 -23 -2c8 7 17 5 23 2z`,fill:leaf,stroke:'none',opacity:.8}));
+  }
+  return g;
+}
+orn.appendChild(sprig(352,300,1.05,-16,'#6d1c2c'));
+orn.appendChild(sprig(384,250,.72,18,'#8a2a3a'));
+orn.appendChild(sprig(86,700,1,-150,'#6d1c2c'));
+orn.appendChild(sprig(52,748,.66,150,'#8a2a3a'));
+
+/* apex fleuron on the arch */
+const fl=el('g',{transform:'translate(215 118)',fill:'none',stroke:'rgba(176,138,78,.9)','stroke-width':1.1,'stroke-linecap':'round'});
+fl.appendChild(el('path',{d:'M0 -14v14M0 -6c-7 -2 -11 -7 -11 -13 7 0 11 5 11 13zM0 -6c7 -2 11 -7 11 -13 -7 0 -11 5 -11 13z'}));
+fl.appendChild(el('path',{d:'M-26 6h16M10 6h16'}));
+orn.appendChild(fl);
+</script>
+</body>
+</html>
