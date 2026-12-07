@@ -4,9 +4,14 @@ import QRCode from 'qrcode';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AmbientMusicPlayer } from './components/AmbientMusic';
 import { DoorOpening } from './components/DoorOpening';
-import { FloatingWishes, type WishItem } from './components/FloatingWishes';
 import { PhotoCarousel } from './components/PhotoCarousel';
 import { Reveal } from './components/Reveal';
+
+interface WishItem {
+  id: string;
+  name: string;
+  message: string;
+}
 
 const WEDDING_TARGET = new Date('2027-01-09T11:00:00+07:00').getTime();
 const MAP_QUERY =
@@ -455,7 +460,6 @@ export default function Home() {
   const [likeCount, setLikeCount] = useState(12);
 
   const [wishes, setWishes] = useState<WishItem[]>(INITIAL_WISHES);
-  const [latestWishId, setLatestWishId] = useState<string | null>(null);
   const [wishName, setWishName] = useState('');
   const [wishMsg, setWishMsg] = useState('');
 
@@ -680,7 +684,6 @@ export default function Home() {
       }
       return next;
     });
-    setLatestWishId(newItem.id);
     setWishName('');
     setWishMsg('');
     notify('Cảm ơn bạn đã gửi lời chúc yêu thương!');
@@ -778,9 +781,6 @@ export default function Home() {
               </span>
             )}
           </button>
-
-          {/* Bottom-left floating wish bubbles */}
-          <FloatingWishes wishes={wishes} latestWishId={latestWishId} active={doorOpened} />
 
           {/* Scrollable 500px-wide invitation canvas */}
           <div ref={scrollContainerRef} className="zen-scroll-container custom-scrollbar">
@@ -1048,6 +1048,55 @@ export default function Home() {
                   <CrayonHeart />
                 </button>
                 <p className="gift-hint">Chạm vào trái tim để gửi lời chúc &amp; mừng cưới</p>
+              </Reveal>
+            </section>
+
+            {/* SECTION 7.5: Inline Wishes Zone */}
+            <section className="card-section-pad wishes-zone-section">
+              <Reveal animation="fadeIn" duration={1.5} scrollContainerRef={scrollContainerRef}>
+                <div className="wishes-zone-card">
+                  <span className="section-kicker">SỔ LƯU BÚT</span>
+                  <h2 className="section-title">Lời chúc yêu thương</h2>
+                  <p className="wishes-zone-count">{wishes.length} lời chúc đã gửi</p>
+
+                  <form onSubmit={handleWishSubmit} className="wish-form">
+                    <input
+                      type="text"
+                      placeholder="Tên của bạn"
+                      value={wishName}
+                      onChange={(e) => setWishName(e.target.value)}
+                      required
+                      maxLength={60}
+                    />
+                    <textarea
+                      rows={2}
+                      placeholder="Nhập lời chúc gửi tới Việt Dũng & Minh Anh..."
+                      value={wishMsg}
+                      onChange={(e) => setWishMsg(e.target.value)}
+                      required
+                      maxLength={200}
+                    />
+                    <div className="wish-suggestions">
+                      {WISH_SUGGESTIONS.map((s, idx) => (
+                        <button key={idx} type="button" onClick={() => setWishMsg(s)}>
+                          Gợi ý {idx + 1}
+                        </button>
+                      ))}
+                    </div>
+                    <button type="submit" className="wish-submit-btn">
+                      Gửi lời chúc
+                    </button>
+                  </form>
+
+                  <div className="wishes-zone-list custom-scrollbar">
+                    {wishes.map((w) => (
+                      <div key={w.id} className="wishes-zone-item">
+                        <strong>{w.name}</strong>
+                        <p>{w.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </Reveal>
             </section>
 

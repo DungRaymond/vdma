@@ -1258,6 +1258,55 @@ button {
 }
 
 /* =========================================================
+   Section 7.5: Inline Wishes Zone (Sổ lưu bút)
+   ========================================================= */
+.wishes-zone-section {
+  padding-bottom: 30px;
+}
+
+.wishes-zone-card {
+  border: 1px solid rgba(81, 20, 25, 0.16);
+  border-radius: 26px;
+  padding: 30px 20px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.wishes-zone-count {
+  margin: -4px 0 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.wishes-zone-list {
+  max-height: 280px;
+  overflow-y: auto;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.wishes-zone-item {
+  background: #ffffff;
+  border: 1px solid rgba(81, 20, 25, 0.1);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 13px;
+}
+
+.wishes-zone-item strong {
+  color: var(--burgundy);
+}
+
+.wishes-zone-item p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* =========================================================
    Section 8: Full-bleed Thank You Footer
    ========================================================= */
 .thankyou-footer {
@@ -1318,60 +1367,6 @@ button {
   font-style: italic;
   font-size: 18px;
   color: var(--gold);
-}
-
-/* =========================================================
-   Floating Wish Bubbles (Bottom-left inside card)
-   ========================================================= */
-.floating-wishes-layer {
-  position: absolute;
-  left: 12px;
-  bottom: 16px;
-  width: calc(100% - 88px);
-  max-width: 340px;
-  height: 210px;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 25;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.blessing-msg {
-  background: rgba(81, 20, 25, 0.74);
-  backdrop-filter: blur(5px);
-  color: #ffffff;
-  font-size: 12px;
-  line-height: 1.4;
-  padding: 8px 12px;
-  border-radius: 14px;
-  border: 1px solid rgba(240, 212, 151, 0.25);
-  animation: wishFloat 6.2s ease-out forwards;
-}
-
-.blessing-msg strong {
-  color: var(--gold);
-}
-
-@keyframes wishFloat {
-  0% {
-    opacity: 0;
-    transform: translateY(24px) scale(0.96);
-  }
-  12% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  80% {
-    opacity: 0.95;
-    transform: translateY(-96px);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-140px);
-  }
 }
 
 /* =========================================================
@@ -1531,10 +1526,6 @@ button {
 @media (max-width: 639px) {
   .action-rail {
     display: none;
-  }
-  .floating-wishes-layer {
-    width: calc(100% - 24px);
-    max-width: none;
   }
 }
 
@@ -1819,8 +1810,7 @@ button {
   .animate-bounce-5s,
   .audio-toggle.mrotate,
   .carousel-slide.slide-in,
-  .carousel-slide.slide-out,
-  .blessing-msg {
+  .carousel-slide.slide-out {
     animation: none !important;
   }
   .reveal-node {
