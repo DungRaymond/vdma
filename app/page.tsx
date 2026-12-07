@@ -39,133 +39,97 @@ const STORAGE_KEYS = {
   rsvp: 'vdma-wedding-rsvp-v1',
 };
 
-const archPath = (cx: number, w: number, springY: number, baseY: number, inset = 0) => {
-  const r = w / 2 - inset;
-  return `M${(cx - r).toFixed(1)} ${baseY}V${springY}a${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(
-    2 * r
-  ).toFixed(1)} 0V${baseY}`;
-};
+const f1 = (v: number) => v.toFixed(1);
 
-const range = (from: number, to: number, step: number) => {
-  const out: number[] = [];
-  for (let v = from; v <= to + 0.001; v += step) out.push(Number(v.toFixed(1)));
-  return out;
-};
-
-/* Onion/Byzantine dome profile: widest slightly below mid-height, tapering to a point. */
-const onionPath = (cx: number, base: number, r: number, h: number) => {
-  const A = (k: number) => (cx + r * k).toFixed(1);
-  const Y = (t: number) => (base - h * t).toFixed(1);
+/* Bell-cast spire: the sides bow inward and run out to a long fine point. */
+const spirePath = (cx: number, base: number, r: number, h: number) => {
+  const A = (k: number) => f1(cx + r * k);
+  const Y = (t: number) => f1(base - h * t);
   return (
-    `M${A(-1)} ${Y(0)}` +
-    `C${A(-1.07)} ${Y(0.28)} ${A(-0.88)} ${Y(0.6)} ${A(-0.46)} ${Y(0.87)}` +
-    `C${A(-0.28)} ${Y(0.97)} ${A(-0.14)} ${Y(1)} ${A(0)} ${Y(1)}` +
-    `C${A(0.14)} ${Y(1)} ${A(0.28)} ${Y(0.97)} ${A(0.46)} ${Y(0.87)}` +
-    `C${A(0.88)} ${Y(0.6)} ${A(1.07)} ${Y(0.28)} ${A(1)} ${Y(0)}`
+    `M${A(-1)} ${Y(0)}C${A(-0.66)} ${Y(0.34)} ${A(-0.28)} ${Y(0.72)} ${A(0)} ${Y(1)}` +
+    `C${A(0.28)} ${Y(0.72)} ${A(0.66)} ${Y(0.34)} ${A(1)} ${Y(0)}`
   );
 };
 
-const onionRib = (cx: number, base: number, r: number, h: number, c: number) => {
-  const A = (k: number) => (cx + r * c * k).toFixed(1);
+const spireRib = (cx: number, base: number, r: number, h: number, c: number) =>
+  `M${f1(cx + r * c)} ${base}C${f1(cx + r * c * 0.66)} ${f1(base - h * 0.34)} ${f1(
+    cx + r * c * 0.28,
+  )} ${f1(base - h * 0.72)} ${cx} ${f1(base - h * 0.99)}`;
+
+/* Pointed (Gothic) arch: legs, then two curves that meet in a cusp at the apex. */
+const pointArch = (cx: number, hw: number, baseY: number, springY: number, apexY: number) => {
+  const k = f1(springY - (springY - apexY) * 0.32);
   return (
-    `M${A(1)} ${base}C${A(1.04)} ${(base - h * 0.32).toFixed(1)} ${A(0.72)} ${(
-      base -
-      h * 0.7
-    ).toFixed(1)} ${cx} ${(base - h * 0.99).toFixed(1)}`
+    `M${f1(cx - hw)} ${baseY}V${springY}` +
+    `Q${f1(cx - hw * 0.92)} ${k} ${cx} ${apexY}` +
+    `Q${f1(cx + hw * 0.92)} ${k} ${f1(cx + hw)} ${springY}V${baseY}`
   );
 };
 
-const onionBand = (cx: number, base: number, r: number, h: number, t: number) => {
-  const hw = r * Math.sqrt(Math.max(0, 1 - t * t)) * 0.97;
-  const y = (base - h * t).toFixed(1);
-  return `M${(cx - hw).toFixed(1)} ${y}q${hw.toFixed(1)} 3.4 ${(2 * hw).toFixed(1)} 0`;
+/* Battlement: alternating merlons along a parapet. */
+const crenel = (x0: number, x1: number, y: number, h: number, w: number) => {
+  const parts = [`M${x0} ${y}`];
+  let up = true;
+  for (let x = x0; x < x1 - 0.1; x += w) {
+    parts.push(up ? `v-${h}` : `v${h}`);
+    parts.push(`h${Math.min(w, x1 - x)}`);
+    up = !up;
+  }
+  return parts.join('');
 };
 
-const ROOF = 128;
-const LEDGE = 136;
+const GROUND = 238;
+const WALL = 192;
 
-const PORTALS = [
-  { cx: 86, w: 40 },
-  { cx: 142, w: 44 },
-  { cx: 210, w: 62 },
-  { cx: 278, w: 44 },
-  { cx: 334, w: 40 },
+type Tower = {
+  cx: number;
+  hw: number;
+  from: number;
+  top: number;
+  r: number;
+  h: number;
+  flag?: boolean;
+};
+
+const TOWERS: Tower[] = [
+  { cx: 58, hw: 9, from: WALL, top: 168, r: 11, h: 36 },
+  { cx: 100, hw: 13, from: GROUND, top: 150, r: 15, h: 46 },
+  { cx: 150, hw: 16, from: WALL, top: 130, r: 18, h: 60, flag: true },
+  { cx: 270, hw: 16, from: WALL, top: 130, r: 18, h: 60, flag: true },
+  { cx: 320, hw: 13, from: GROUND, top: 150, r: 15, h: 46 },
+  { cx: 362, hw: 9, from: WALL, top: 168, r: 11, h: 36 },
 ];
 
-const GALLERY = [66, 108, 150, 192, 234, 276, 318, 360];
+const windowRows = (t: Tower) => {
+  const rows = t.hw >= 15 ? 3 : t.hw >= 12 ? 2 : 1;
+  const lo = t.from - 14;
+  const hi = t.top + 14;
+  return Array.from({ length: rows }, (_, i) =>
+    rows === 1 ? (lo + hi) / 2 : lo - ((lo - hi) / (rows - 1)) * i,
+  ).map((y) => Number(y.toFixed(1)));
+};
 
-const DOMES = [
-  { cx: 76, r: 18, h: 26, base: 112, drum: 130, wins: [-8, 8], ww: 6, ribs: [-0.5, 0.5] },
-  { cx: 142, r: 24, h: 34, base: 104, drum: 130, wins: [-11, 0, 11], ww: 7, ribs: [-0.62, 0, 0.62] },
-  { cx: 210, r: 36, h: 50, base: 104, drum: 0, wins: [], ww: 0, ribs: [-0.74, -0.36, 0, 0.36, 0.74] },
-  { cx: 278, r: 24, h: 34, base: 104, drum: 130, wins: [-11, 0, 11], ww: 7, ribs: [-0.62, 0, 0.62] },
-  { cx: 344, r: 18, h: 26, base: 112, drum: 130, wins: [-8, 8], ww: 6, ribs: [-0.5, 0.5] },
-];
-
-const SPIRES = [46, 104, 316, 374];
-
-function BasilicaDome({ cx, r, h, base, drum, wins, ww, ribs }: (typeof DOMES)[number]) {
-  const apex = base - h;
-  const dr = r * 0.84;
+function CastleTower({ t }: { t: Tower }) {
+  const { cx, hw, from, top, r, h } = t;
+  const apex = top - h;
+  const ww = Math.min(4, Math.max(2.6, hw * 0.24));
   return (
     <g>
-      <path d={onionPath(cx, base, r, h)} className="wm-bold" />
-      {ribs.map((c) => (
-        <path key={c} className="wm-fine" d={onionRib(cx, base, r, h, c)} />
+      <path className="wm-bold" d={`M${f1(cx - hw)} ${from}V${top}M${f1(cx + hw)} ${from}V${top}`} />
+      <path className="wm-mid" d={`M${f1(cx - hw - 2)} ${top + 7}h${f1(2 * (hw + 2))}`} />
+      {windowRows(t).map((y) => (
+        <path key={y} className="wm-fine" d={pointArch(cx, ww, y, y - 7, y - 13)} />
       ))}
-      {[0.46, 0.78].map((t) => (
-        <path key={t} className="wm-fine" d={onionBand(cx, base, r, h, t)} />
+      <path className="wm-bold" d={`M${f1(cx - r - 2.5)} ${top}h${f1(2 * (r + 2.5))}`} />
+      <path className="wm-bold" d={spirePath(cx, top, r, h)} />
+      {[-0.5, 0.5].map((c) => (
+        <path key={c} className="wm-fine" d={spireRib(cx, top, r, h, c)} />
       ))}
-      <path className="wm-bold" d={`M${(cx - r - 4).toFixed(1)} ${base}h${(2 * (r + 4)).toFixed(1)}`} />
-      {drum > 0 && (
-        <>
-          <path
-            className="wm-mid"
-            d={`M${(cx - dr).toFixed(1)} ${ROOF}V${base}h${(2 * dr).toFixed(1)}V${ROOF}`}
-          />
-          {wins.map((o) => (
-            <path
-              key={o}
-              className="wm-fine"
-              d={archPath(cx + o, ww, base + 7, ROOF - 3)}
-            />
-          ))}
-        </>
+      <path className="wm-mid" d={`M${cx} ${f1(apex)}v-7`} />
+      <circle className="wm-fine" cx={cx} cy={f1(apex - 2.4)} r="1.9" />
+      {t.flag && (
+        <path className="wm-fine" d={`M${cx} ${f1(apex - 11)}l11 3.2l-11 3.2z`} />
       )}
-      <path className="wm-mid" d={`M${cx - 4.5} ${apex.toFixed(1)}v-9h9v9`} />
-      <circle className="wm-fine" cx={cx} cy={apex - 11.5} r="1.9" />
-      <path className="wm-mid" d={`M${cx} ${(apex - 13).toFixed(1)}v-8m-3.6 3.4h7.2`} />
-    </g>
-  );
-}
-
-function BasilicaPortal({ cx, w }: { cx: number; w: number }) {
-  const spring = 204;
-  const base = 238;
-  const door = w / 2 - 15;
-  return (
-    <g>
-      <path className="wm-bold" d={archPath(cx, w, spring, base)} />
-      <path className="wm-mid" d={archPath(cx, w, spring, base, 6)} />
-      <path className="wm-fine" d={archPath(cx, w, spring, base, 12)} />
-      <path
-        className="wm-mid"
-        d={`M${(cx - door).toFixed(1)} ${base}v-${base - spring - 2}h${(2 * door).toFixed(
-          1,
-        )}v${base - spring - 2}`}
-      />
-      <path className="wm-fine" d={`M${cx} ${base}v-${base - spring - 2}`} />
-    </g>
-  );
-}
-
-function BasilicaHorse({ x, flip }: { x: number; flip: number }) {
-  return (
-    <g transform={`translate(${x} 0) scale(${flip} 1)`}>
-      <path className="wm-bold" d="M-7 -7.6c2 -3.4 8 -3.4 10 0c-2 2.8 -8 2.8 -10 0z" />
-      <path className="wm-mid" d="M-4.8 -7.8l-2 7.8M3.6 -7.8l2 7.8" />
-      <path className="wm-bold" d="M2.6 -9.4c2.8 -0.8 4 -3 3.6 -5.6c1.4 -0.4 2.4 0.6 2.4 2.2c0 2.2 -1.8 3.6 -3.6 4.2" />
-      <path className="wm-fine" d="M-6.6 -9.6c-1.8 -1 -3 -0.4 -3.2 1.2" />
     </g>
   );
 }
@@ -174,57 +138,63 @@ function CastleWatermark() {
   return (
     <svg viewBox="0 0 420 250" className="castle-watermark" aria-hidden="true">
       <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-        {/* stylobate */}
-        <path className="wm-bold" d="M22 238h376M34 246h352M28 242h364" />
+        {/* approach steps */}
+        <path className="wm-bold" d="M20 238h380M32 246h356M26 242h368" />
 
-        {/* ground arcade + bay joints */}
-        {PORTALS.map((p) => (
-          <BasilicaPortal key={p.cx} cx={p.cx} w={p.w} />
-        ))}
-        {[56, 113, 172, 248, 307, 364].map((x) => (
-          <path key={x} className="wm-fine" d={`M${x} 238V200`} />
-        ))}
-        <path className="wm-fine" d={`M${210 - 13} 200a13 13 0 0 1 26 0`} />
-        <circle className="wm-fine" cx={210} cy={180} r="3.4" />
-
-        {/* main cornice */}
-        <path className="wm-bold" d="M38 158h344M38 165h344" />
-
-        {/* upper loggia */}
-        {GALLERY.map((cx) => (
-          <path key={cx} className="wm-mid" d={archPath(cx, 30, 150, 158)} />
-        ))}
-        {range(87, 340, 42).map((x) => (
-          <path key={x} className="wm-fine" d={`M${x} 158v-8`} />
-        ))}
-
-        {/* balustrade ledge */}
-        <path className="wm-bold" d={`M38 ${ROOF}h344M38 ${LEDGE}h344`} />
-        {range(50, 372, 24).map((x) => (
-          <path key={x} className="wm-fine" d={`M${x} ${LEDGE}v-${LEDGE - ROOF}`} />
-        ))}
-
-        {/* domes, tallest at the centre */}
-        {DOMES.map((d) => (
-          <BasilicaDome key={d.cx} {...d} />
-        ))}
-
-        {/* corner pinnacles */}
-        {SPIRES.map((x) => (
-          <g key={x} className="wm-mid">
-            <path d={`M${x - 5} ${ROOF}l5 -34l5 34`} />
-            <path className="wm-fine" d={`M${x - 7} ${ROOF}h14`} />
-            <circle cx={x} cy={ROOF - 38} r="2" />
+        {/* curtain walls with battlements */}
+        {[
+          [44, 150],
+          [270, 376],
+        ].map(([x0, x1]) => (
+          <g key={x0}>
+            <path className="wm-mid" d={crenel(x0, x1, WALL, 9, 9)} />
+            <path className="wm-bold" d={`M${x0} ${GROUND}V${WALL}M${x1} ${GROUND}V${WALL}`} />
+            <path className="wm-fine" d={`M${x0} 216h${x1 - x0}`} />
           </g>
         ))}
 
-        {/* bronze quadriga on the balustrade */}
-        <g transform="translate(210 128) scale(1.55)">
-          {[-19, -6.5, 6.5, 19].map((o, i) => (
-            <BasilicaHorse key={o} x={o} flip={i % 2 ? -1 : 1} />
-          ))}
-          <path className="wm-bold" d="M-28 0h56" />
-        </g>
+        {/* flanking towers, tallest nearest the keep */}
+        {TOWERS.map((t) => (
+          <CastleTower key={t.cx} t={t} />
+        ))}
+
+        {/* central keep */}
+        <path
+          className="wm-bold"
+          d={`M176 ${GROUND}V152M244 ${GROUND}V152M176 152h14M230 152h14`}
+        />
+        <path className="wm-mid" d={crenel(190, 230, 152, 7, 8)} />
+
+        {/* gate: pointed arch, archivolt, twin leaves */}
+        <path className="wm-bold" d={pointArch(210, 27, GROUND, 204, 170)} />
+        <path className="wm-fine" d={pointArch(210, 21, GROUND, 204, 179)} />
+        <path className="wm-mid" d={`M198 ${GROUND}v-26h24v26M210 ${GROUND}v-26`} />
+
+        {/* rose window above the gate */}
+        <circle className="wm-mid" cx={210} cy={161} r="6" />
+        <path className="wm-fine" d="M210 155v12M204 161h12" />
+
+        {/* tall drum and the great spire */}
+        <path className="wm-bold" d="M190 152V112M230 152V112" />
+        <path className="wm-mid" d="M187 120h46" />
+        <path className="wm-fine" d={pointArch(210, 4, 146, 139, 131)} />
+        <path className="wm-bold" d="M184 112h52" />
+        <path className="wm-bold" d={spirePath(210, 112, 24, 78)} />
+        {[-0.72, -0.3, 0.3, 0.72].map((c) => (
+          <path key={c} className="wm-fine" d={spireRib(210, 112, 24, 78, c)} />
+        ))}
+        <path className="wm-mid" d="M210 34v-16" />
+        <circle className="wm-fine" cx={210} cy={27} r="2.4" />
+        <path className="wm-mid" d="M210 14l14 4l-14 4z" />
+
+        {/* shoulder turrets on the keep */}
+        {[176, 244].map((x) => (
+          <g key={x}>
+            <path className="wm-mid" d={`M${x - 5} 152V136M${x + 5} 152V136`} />
+            <path className="wm-bold" d={spirePath(x, 136, 7, 30)} />
+            <circle className="wm-fine" cx={x} cy={103} r="1.7" />
+          </g>
+        ))}
       </g>
     </svg>
   );
